@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {simulateSeason,runBatch,DEFAULT_CONFIG,EXPERIMENTS,matchOffers,validateConfig} from '../dist/engine.js';
+import {readFileSync} from 'node:fs';
+import {simulateSeason,runBatch,DEFAULT_CONFIG,EXPERIMENTS,STRATEGIES,marketSize,configuredMix,countsFromMix,matchOffers,validateConfig} from '../dist/engine.js';
 const c={...DEFAULT_CONFIG,seasons:3};
 test('同一 seed 重現完整結果；不同 seed 產生不同路徑',()=>{
   assert.deepEqual(runBatch(c),runBatch(c));
@@ -35,11 +36,50 @@ test('候補遞補：最高 tier 被接受，釋出名額給下一人',()=>{
   assert.deepEqual([...m.held],[0,1,2]);assert.deepEqual([...m.used],[1,1,1]);
 });
 test('混合、純種和 90/10 入侵人數精確',()=>{
-  for(const ex of EXPERIMENTS){const s=simulateSeason(c,ex.mix);assert.equal(s.stats.reduce((n,x)=>n+x.n,0),700);if(ex.id==='mixed')assert.ok(s.stats.every(x=>x.n===100));if(ex.id==='networkInvasion'){assert.equal(s.stats[0].n,630);assert.equal(s.stats[2].n,70);}}
+  for(const ex of EXPERIMENTS){const s=simulateSeason(c,ex.mix);assert.equal(s.stats.reduce((n,x)=>n+x.n,0),700);if(ex.id==='mixed')assert.ok(s.stats.filter(x=>x.n).every(x=>x.n===100));if(ex.id==='networkInvasion'){assert.equal(s.stats[0].n,630);assert.equal(s.stats[2].n,70);}}
 });
 test('95% 區間以招募季為群集；單季不偽造區間',()=>{
   const single=runBatch({...c,seasons:1});assert.equal(single.stats[0].ci,null);
   const multiple=runBatch(c);assert.ok(multiple.stats.every(x=>x.ci>=0));
-  for(const x of multiple.stats)assert.equal(x.winRate,x.wins/x.n);
+  for(const x of multiple.stats)assert.equal(x.winRate,x.n?x.wins/x.n:0);
 });
 test('拒絕無效參數',()=>{assert.throws(()=>validateConfig({seasons:0}));assert.throws(()=>validateConfig({detectOA:2}));assert.throws(()=>validateConfig({seed:-1}));});
+test('擴充為十二種固定策略，每種精力總和維持 100',()=>{
+  assert.equal(STRATEGIES.length,12);for(const s of STRATEGIES)assert.equal(s.energy.reduce((a,b)=>a+b,0),100);
+  const config=validateConfig({...c,population:12000,strategyCount:12});assert.deepEqual(countsFromMix(config.population,configuredMix(config)),Array(12).fill(1000));
+});
+test('自訂權重正規化且人數精確，零權重不參賽',()=>{
+  const weights=Array(12).fill(0);weights[0]=9;weights[11]=1;
+  const config=validateConfig({...c,population:12000,strategyCount:12,mixture:weights});
+  assert.deepEqual(countsFromMix(config.population,configuredMix(config)),[10800,0,0,0,0,0,0,0,0,0,0,1200]);
+  const uneven=countsFromMix(700,Array(12).fill(1));assert.equal(uneven.reduce((a,b)=>a+b,0),700);assert.ok(Math.max(...uneven)-Math.min(...uneven)<=1);
+  assert.throws(()=>validateConfig({strategyCount:12,mixture:Array(12).fill(0)}));
+});
+test('市場同步放大與固定職缺模式各自維持預期 HC',()=>{
+  const proportional={...c,population:1400,strategyCount:12,aiReduction:0};
+  assert.deepEqual(marketSize(proportional).tiers,[50,100,150]);
+  for(const scaleOpenings of [true,false]){
+    const s=simulateSeason({...proportional,scaleOpenings},null,0,true);
+    assert.equal(s.totalHC,scaleOpenings?500:250);assert.equal(s.firms.length,scaleOpenings?300:150);
+    assert.equal(s.agents.length,1400);assert.equal(s.stats.filter(x=>x.n).length,12);
+    assert.ok(s.hires<=s.activeHC);assert.ok(s.firms.every(f=>f.remaining>=0));
+    assert.equal(s.frames[16].agents.filter(a=>a[2]===4).length,s.hires);
+  }
+});
+test('一萬兩千人完整單季，索引、黑名單與 HC 不越界',()=>{
+  const s=simulateSeason({...c,population:12000,strategyCount:12},null,0,true);
+  assert.equal(s.agents.length,12000);assert.ok(s.stats.every(x=>x.n===1000));
+  assert.equal(s.frames.length,17);assert.ok(s.frames.every(f=>f.agents.length===12000));
+  const perFirm=new Uint16Array(s.firms.length);for(const a of s.agents)if(a.gotOffer)perFirm[a.firm]++;
+  for(const f of s.firms)assert.equal(perFirm[f.id],f.capacity-f.remaining);
+});
+test('原七策略 700 人同一種子的每位角色與每週路徑完全相容',()=>{
+  const reference=JSON.parse(readFileSync(new URL('../dist/baseline.json',import.meta.url),'utf8'));
+  const s=simulateSeason(reference.config,reference.mix,0,true);
+  assert.deepEqual(s.frames,reference.replay.frames);assert.deepEqual(s.agents,reference.replay.agents);assert.deepEqual(s.firms,reference.replay.firms);
+});
+test('以週數直方圖彙整後，中位數與平均數仍精確',()=>{
+  const config={...c,strategyCount:12},result=runBatch(config),weeks=STRATEGIES.map(()=>[]);
+  for(let i=0;i<config.seasons;i++){const s=simulateSeason(config,null,i);s.stats.forEach((x,k)=>weeks[k].push(...x.offerWeeks));}
+  weeks.forEach((ws,k)=>{ws.sort((a,b)=>a-b);const n=ws.length;assert.equal(result.stats[k].medianWeek,n?(ws[(n-1)>>1]+ws[n>>1])/2:null);assert.equal(result.stats[k].meanWeek,n?ws.reduce((a,b)=>a+b,0)/n:null);});
+});
