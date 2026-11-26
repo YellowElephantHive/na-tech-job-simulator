@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#13191c"><meta name="description" content="七種策略，同一場求職賽局。調整市場、播放招募季，找出策略如何改變結果。">
+  <title>NA-Tech · 求職策略實驗室</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23c2ee81'/%3E%3Cpath d='M11 29V11l18 18V11' fill='none' stroke='%2313191c' stroke-width='5'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css"><script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="./"><span class="brand-mark">N<span>↗</span></span><strong>NA—TECH <span>求職策略實驗室</span></strong></a><div class="top-actions"><span class="model-tag">AGENT-BASED SIMULATION</span><button id="methodButton" class="quiet">規則與文獻 <span class="info-icon">i</span></button></div></header>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="section-heading"><h2>設定這場賽局</h2><button id="reset" class="text-button">重設</button></div>
+      <p class="aside-intro">改變市場條件，看看誰能上岸。</p>
+      <form id="configForm">
+        <fieldset><legend>求職條件</legend><label class="switch-row"><span>需要簽證贊助<small>所有參賽者套用相同條件</small></span><input id="visa" name="visa" type="checkbox" role="switch"><span class="toggle" aria-hidden="true"></span></label></fieldset>
+        <fieldset><legend>市場參數</legend>
+          <label class="range-label" for="aiPenetration"><span>AI 履歷滲透率</span><output for="aiPenetration"></output></label><input type="range" id="aiPenetration" name="aiPenetration" min="0" max="100" step="5"><p class="range-hint">越普及，文字包裝越難拉開差距</p>
+          <label class="range-label" for="aiReduction"><span>AI 初階職缺縮減</span><output for="aiReduction"></output></label><input type="range" id="aiReduction" name="aiReduction" min="0" max="50" step="5">
+          <label class="range-label" for="exploration"><span>探索型 ATS 比例</span><output for="exploration"></output></label><input type="range" id="exploration" name="exploration" min="0" max="60" step="5"><p class="range-hint">探索型企業更看重可驗證作品</p>
+          <label class="range-label" for="detectOnsite"><span>面試 AI 偵測率</span><output for="detectOnsite"></output></label><input type="range" id="detectOnsite" name="detectOnsite" min="10" max="80" step="5">
+        </fieldset>
+        <details class="advanced"><summary>進階市場設定</summary>
+          <label class="range-label" for="capacity"><span>每週審閱基準</span><output for="capacity"></output></label><input type="range" id="capacity" name="capacity" min="2" max="40" step="1">
+          <label class="range-label" for="detectOA"><span>OA AI 偵測率</span><output for="detectOA"></output></label><input type="range" id="detectOA" name="detectOA" min="0" max="80" step="5">
+          <label class="range-label" for="ghostRate"><span>幽靈／凍結職缺</span><output for="ghostRate"></output></label><input type="range" id="ghostRate" name="ghostRate" min="0" max="30" step="1">
+          <label class="range-label" for="sponsorSmall"><span>中小企業簽證支援率</span><output for="sponsorSmall"></output></label><input type="range" id="sponsorSmall" name="sponsorSmall" min="0" max="100" step="1">
+          <label class="range-label" for="inflation"><span>擁塞門檻每週增幅</span><output for="inflation"></output></label><input type="range" id="inflation" name="inflation" min="0" max="30" step="1">
+        </details>
+        <fieldset class="run-fields"><legend>實驗規模</legend><label for="seasons">每個情境的招募季數</label><select id="seasons" name="seasons"><option value="100">100 季 · 快速試跑</option><option value="1000" selected>1,000 季 · 標準實驗</option><option value="3000">3,000 季 · 加大樣本</option></select><div class="seed-row"><label for="seed">隨機種子<small>同一設定，可重現結果</small></label><input type="number" id="seed" name="seed" min="0" max="4294967295" value="2026" required></div></fieldset>
+        <button id="runButton" type="submit" class="run-button"><span class="play-icon">▶</span><span id="runLabel">執行混合錦標賽</span></button><button type="button" id="cancelButton" class="cancel-button" hidden>停止運算</button>
+        <div class="progress-area" aria-live="polite"><p id="runStatus">已載入 1,000 季基準結果</p><div id="progressTrack" class="progress-track" hidden><span id="progressBar"></span></div></div>
+      </form>
+      <div class="side-foot"><span class="tiny-grid">▦</span><p>700 位參賽者 · 150 個職缺<br>每季 16 週 · 每週 100 點精力</p></div>
+    </aside>
+    <main>
+      <section class="hero"><div><p class="eyebrow">SEVEN STRATEGIES. ONE JOB MARKET.</p><h1>下一份 Offer，怎麼走？</h1><p class="hero-copy">把七種求職策略放進同一場賽局，看見個人選擇與市場擁塞的拉扯。</p></div><div class="hero-stamp"><span class="stamp-orbit"></span><span>16<small>WEEKS / SEASON</small></span></div></section>
+      <div class="viewbar"><nav aria-label="實驗視圖"><button class="tab active" data-view="mixed" aria-current="page">策略錦標賽</button><button class="tab" data-view="replay">招募現場</button><button class="tab" data-view="ecology">市場生態</button><button class="tab" data-view="sweep">敏感度分析</button></nav><button id="exportButton" class="quiet export-button" disabled>匯出結果</button></div>
+      <div id="staleBanner" class="stale-banner" hidden>參數已修改，下方保留上次完成的結果。執行實驗後更新。</div>
+      <div id="resultMeta" class="result-meta">正在載入實驗結果…</div>
+      <div id="metrics" class="metrics"></div>
+      <section id="mixedView" class="view">
+        <div id="decision" class="decision"></div>
+        <div class="analysis-grid"><section class="panel ranking-panel"><div class="panel-head"><div><p class="eyebrow">THE LEADERBOARD</p><h2>誰先拿到入場券？</h2></div><span class="subtle-tag">Offer 勝率</span></div><div id="ranking"></div><p class="panel-note">橫線為 95% 區間 · 點選角色，查看招募漏斗</p></section>
+          <section class="panel detail-panel"><div class="panel-head"><div><p class="eyebrow">INSIDE THE FUNNEL</p><h2>策略卡在哪一關？</h2></div></div><div id="strategyDetail"></div></section></div>
+        <section class="panel timeline-panel"><div class="panel-head"><div><p class="eyebrow">THE 16-WEEK JOURNEY</p><h2>每一週，離 Offer 多近？</h2></div><span class="chart-unit">累積取得 Offer 比例</span></div><div id="timelineChart"></div><div class="legend" id="timelineLegend"></div></section>
+        <section class="roster-section"><div class="section-heading"><h2>認識七位參賽者</h2><span>固定策略 · 相同能力與背景分布</span></div><div id="roster" class="roster"></div></section>
+      </section>
+      <section id="replayView" class="view" hidden><section class="panel arena-panel"><div class="panel-head"><div><p class="eyebrow">ONE SEASON, 700 STORIES</p><h2>招募季現場</h2></div><span id="replaySeed" class="subtle-tag"></span></div><p class="arena-intro">每個小人都是一名參賽者。點選角色，看看他走到了哪裡。</p><div class="replay-toolbar"><button id="playReplay" class="small-primary">▶ 播放</button><label for="weekSlider" id="weekLabel">第 0 / 16 週</label><input type="range" id="weekSlider" min="0" max="16" value="0"><select id="playSpeed" aria-label="播放速度"><option value="1300">1×</option><option value="650">2×</option><option value="300">4×</option></select></div><div class="arena-wrap"><canvas id="arena" width="1100" height="500" aria-label="700 名參賽者的招募階段分布；詳細數字見下方每週摘要"></canvas></div><div id="weekSummary" class="week-summary" aria-live="polite"></div><div id="participantDetail" class="participant-detail">點選任一小人查看個人資料；也可用編號尋找。<label for="participantId">參賽者編號</label><input id="participantId" type="number" min="1" max="700" value="1"><button id="findParticipant" class="quiet">查看</button><div id="participantInfo"></div></div><div id="arenaLegend" class="legend"></div></section><p class="under-note">這是混合錦標賽第一季的完整回放；排行榜則統計所有完成的招募季。畫面位置代表本週最遠進度。</p></section>
+      <section id="ecologyView" class="view" hidden><div class="experiment-intro"><div><p class="eyebrow">MONOCULTURE & INVASION</p><h2>當所有人都這樣做，市場會怎樣？</h2><p>三場全員純種賽，加上兩場 90 / 10 比例入侵。比較個人勝率與市場填補率。</p></div><span class="experiment-count">5 個情境</span></div><div id="ecologyContent"></div></section>
+      <section id="sweepView" class="view" hidden><div class="experiment-intro"><div><p class="eyebrow">TEST THE RANKING</p><h2>換一種市場，策略還站得住嗎？</h2><p>固定其他條件，只改一個參數，看七種策略如何交叉、反轉。</p></div></div><div class="sweep-selector"><label for="sweepKey">掃描變數</label><select id="sweepKey"><option value="aiReduction">AI 初階職缺縮減 · 0–50%</option><option value="exploration">探索型 ATS 比例 · 0–60%</option><option value="detectOnsite">Onsite AI 偵測率 · 10–80%</option><option value="visa">簽證需求 · 無 / 有</option></select><span>每個點都重新跑完整招募季</span></div><div id="sweepContent"></div></section>
+      <footer><span>NA—TECH LAB <b>v1.0</b></span><p>模型規則來自規格書，實驗由瀏覽器在本機運算。</p><button id="methodFooter" class="text-button">查看模型與文獻</button></footer>
+    </main>
+  </div>
+  <dialog id="methodDialog"><div class="dialog-head"><div><p class="eyebrow">THE RULES BEHIND THE GAME</p><h2>模型、規則與文獻</h2></div><button id="closeMethod" class="quiet" aria-label="關閉">✕</button></div><div id="methodContent"></div></dialog>
+  <dialog id="exportDialog"><div class="dialog-head"><h2>帶走這次實驗</h2><button id="closeExport" class="quiet" aria-label="關閉">✕</button></div><p>包含實驗設定、種子與各策略結果，方便之後比較。</p><div class="export-options"><button id="downloadJSON" class="run-button">完整結果 JSON</button><button id="downloadCSV" class="quiet">策略比較 CSV</button></div></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body></html>
