@@ -1,7 +1,11 @@
 import {STRATEGIES,DEFAULT_CONFIG,LARGE_CONFIG,EXPERIMENTS,SWEEPS,validateConfig,marketSize,configuredMix,countsFromMix} from './engine.js';
 import {avatar,pct,fmt,lineChart,legend,ENERGY_COLORS,methodology} from './visuals.js';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const state={view:'mixed',selected:2,mixed:null,classic:null,ecology:null,sweep:null,sweeps:{},worker:null,week:0,playing:false,timer:null,utility:false,selectedAgent:null,runConfig:null};
+const state={view:'mixed',selected:2,mixed:null,classic:null,ecology:null,sweep:null,sweeps:{},worker:null,week:0,playing:false,timer:null,utility:false,selectedAgent:null,runConfig:null,runMode:null,strategyLinked:false};
+const mixedCache=new Map();
+const configKey=c=>JSON.stringify(validateConfig(c));
+function rememberMixed(r){const key=configKey(r.config);mixedCache.delete(key);mixedCache.set(key,r);if(mixedCache.size>4)mixedCache.delete(mixedCache.keys().next().value);}
+function applyMixed(r){rememberMixed(r);state.mixed=r;state.week=0;state.selectedAgent=null;positions.clear();renderMixed();}
 const percentKeys=['aiPenetration','aiReduction','exploration','detectOnsite','detectOA','ghostRate','sponsorSmall'];
 function setForm(input){const c=validateConfig(input);for(const key of Object.keys(c)){const el=$(`#${key}`);if(!el)continue;if(el.type==='checkbox')el.checked=c[key];else el.value=percentKeys.includes(key)?Math.round(c[key]*100):key==='inflation'?Math.round(c[key]*1000):c[key];}renderMixture(c.mixture);updateOutputs();}
 function readConfig(){const c={...DEFAULT_CONFIG};for(const el of $('#configForm').elements){if(!el.name||el.name.startsWith('mixWeight'))continue;c[el.name]=el.type==='checkbox'?el.checked:percentKeys.includes(el.name)?Number(el.value)/100:el.name==='inflation'?Number(el.value)/1000:Number(el.value);}c.mixture=STRATEGIES.map(s=>Number($(`#weight-${s.id}`).value));return validateConfig(c);}
@@ -13,14 +17,30 @@ function updateOutputs(){for(const el of $$('#configForm input[type=range]')){co
   const weights=STRATEGIES.map(s=>s.id<count?Math.max(0,Number($(`#weight-${s.id}`).value)||0):0),sum=weights.reduce((a,b)=>a+b,0),counts=sum?countsFromMix(n,weights):Array(12).fill(0);
   $$('[data-mix-id]').forEach(row=>row.hidden=Number(row.dataset.mixId)>=count);
   STRATEGIES.forEach(s=>{$(`#mix-count-${s.id}`).textContent=sum?`${pct(weights[s.id]/sum,1)} · ${fmt(counts[s.id])} 人`:'—';});
+  $('#heroEyebrow').textContent=`${count===7?'SEVEN':'TWELVE'} STRATEGIES. A BIGGER JOB MARKET.`;
+  $('#heroCopy').textContent=`${count} 種固定打法，${fmt(n)} 人。改變市場組成，看看誰能把機會變成 Offer。`;
   $('#mixSummary').textContent=`${weights.filter(w=>w>0).length} 種參賽`;
 }
 function toast(message){$('#toast').textContent=message;$('#toast').hidden=false;setTimeout(()=>{$('#toast').hidden=true;},3500);}
 function currentResult(){return state.view==='ecology'?state.ecology?.[0]?.result:state.view==='sweep'?state.sweep?.results?.[0]?.result:state.mixed;}
-function checkStale(){const r=currentResult();$('#staleBanner').textContent='下方結果使用不同設定；請執行實驗，套用左側的人數、策略比例與市場條件。';if(!r){$('#staleBanner').hidden=true;return;}try{const c=readConfig(),base=validateConfig(state.view==='sweep'?state.sweep.config:r.config);$('#staleBanner').hidden=JSON.stringify(c)===JSON.stringify(base)&&(state.view!=='sweep'||state.sweep.key===$('#sweepKey').value);}catch{$('#staleBanner').hidden=false;}}
+function syncResultVisibility(){
+  const r=currentResult(),count=Number($('#strategyCount').value),mode=state.view==='replay'?'mixed':state.view;
+  const mismatch=!!r&&r.config.strategyCount!==count,pending=(state.strategyLinked&&mismatch)||(!r&&state.worker&&state.runMode===mode);
+  $$('.view').forEach(el=>el.hidden=pending||el.id!==`${state.view}View`);
+  $('#metrics').hidden=pending;$('#resultMeta').hidden=pending;$('#resultPending').hidden=!pending;$('#exportButton').disabled=!r||pending;
+  if(pending){$('#pendingTitle').textContent=state.worker?`正在更新為 ${count} 種策略`:`${count} 種策略的結果尚未完成`;$('#pendingStatus').textContent=$('#runStatus').textContent;}
+}
+function checkStale(){syncResultVisibility();const r=currentResult();$('#staleBanner').textContent='下方結果使用不同設定；請執行實驗，套用左側的人數、策略比例與市場條件。';if(!r||!$('#resultPending').hidden){$('#staleBanner').hidden=true;return;}try{const c=readConfig(),base=validateConfig(state.view==='sweep'?state.sweep.config:r.config);$('#staleBanner').hidden=JSON.stringify(c)===JSON.stringify(base)&&(state.view!=='sweep'||state.sweep.key===$('#sweepKey').value);}catch{$('#staleBanner').hidden=false;}}
+function syncStrategySelection(){
+  state.strategyLinked=true;stopRun();stopReplay();
+  let config;try{config=readConfig();}catch(e){$('#runStatus').textContent=e.message;checkStale();toast(e.message);return;}
+  const mode=state.view==='replay'?'mixed':state.view,cached=mode==='mixed'?mixedCache.get(configKey(config)):null;
+  if(cached){applyMixed(cached);$('#runStatus').textContent=`已切換為 ${config.strategyCount} 策略 · 載入相同設定的 ${fmt(cached.seasons)} 季結果`;setView(state.view);return;}
+  startRun(mode);
+}
 function updateMeta(){
   const r=currentResult();$('#exportButton').disabled=!r;
-  if(!r){$('#resultMeta').textContent='尚未執行此組實驗 · 左側設定會套用到所有情境';$('#metrics').innerHTML='';return;}
+  if(!r){$('#resultMeta').textContent='尚未執行此組實驗 · 左側設定會套用到所有情境';$('#metrics').innerHTML='';checkStale();return;}
   const scenarios=state.view==='ecology'?state.ecology.length:state.view==='sweep'?state.sweep.results.length:1;
   const market=marketSize(validateConfig(r.config)),active=r.stats.filter(s=>s.n),equal=active.every(s=>s.n===active[0].n);
   $('#resultMeta').innerHTML=`<span class="meta-dot"></span><span>${scenarios>1?`${scenarios} 個情境 × `:''}${fmt(r.seasons)} 個招募季已完成</span><span>${fmt(r.config.population)} 人 · ${active.length} 種策略${scenarios>1?'（首個情境）':''}</span><span>SEED ${r.config.seed}</span><span>${state.view==='sweep'&&state.sweep.key==='visa'?'簽證：無 / 有':r.config.visa?'需要簽證贊助':'不需簽證贊助'}</span><span>v${r.version}</span>`;
@@ -66,29 +86,31 @@ function setView(view){
   $$('.view').forEach(el=>el.hidden=el.id!==`${view}View`);
   const mode=view==='replay'?'mixed':view;$('#runLabel').textContent={mixed:'執行混合錦標賽',ecology:'執行 5 組生態實驗',sweep:'執行參數掃描'}[mode];
   if(view==='ecology')renderEcology();if(view==='sweep')renderSweep();if(view==='replay')renderReplay();updateMeta();
+  if(state.strategyLinked&&!state.worker&&currentResult()?.config.strategyCount!==Number($('#strategyCount').value))syncStrategySelection();
 }
 function startRun(mode=state.view==='replay'?'mixed':state.view){
   if(state.worker){toast('目前實驗正在運算，可先停止再開始另一組。');return;}
   let config;try{config=readConfig();}catch(e){toast(e.message);return;}
   const sweepKey=$('#sweepKey').value;
-  stopReplay();state.runConfig={...config};
+  stopReplay();state.runConfig={...config};state.runMode=mode;
   let worker;try{worker=new Worker(new URL('./worker.js',import.meta.url),{type:'module'});}catch(e){toast(`無法啟動模擬：${e.message}`);return;}
-  state.worker=worker;$('#runButton').disabled=true;$('#cancelButton').hidden=false;$('#progressTrack').hidden=false;$('#progressBar').style.width='0%';$('#runStatus').textContent='正在建立市場與參賽者…';
+  state.worker=worker;$('#runButton').disabled=true;$('#cancelButton').hidden=false;$('#progressTrack').hidden=false;$('#progressBar').style.width='0%';$('#runStatus').textContent='正在建立市場與參賽者…';checkStale();
   const start=performance.now();
   const clean=()=>{worker.terminate();state.worker=null;$('#runButton').disabled=false;$('#cancelButton').hidden=true;$('#progressTrack').hidden=true;};
   worker.onmessage=({data})=>{
-    if(data.type==='progress'){const elapsed=(performance.now()-start)/1000,remaining=data.done>4?Math.max(0,elapsed*(data.total/data.done-1)):null;$('#progressBar').style.width=`${data.done/data.total*100}%`;$('#runStatus').textContent=`${data.label} · ${fmt(data.done)} / ${fmt(data.total)} 季${remaining==null?'':` · 約剩 ${Math.ceil(remaining)} 秒`}`;}
+    if(state.worker!==worker)return;
+    if(data.type==='progress'){const elapsed=(performance.now()-start)/1000,remaining=data.done>4?Math.max(0,elapsed*(data.total/data.done-1)):null;$('#progressBar').style.width=`${data.done/data.total*100}%`;$('#runStatus').textContent=`${data.label} · ${fmt(data.done)} / ${fmt(data.total)} 季${remaining==null?'':` · 約剩 ${Math.ceil(remaining)} 秒`}`;syncResultVisibility();}
     if(data.type==='done'){
-      clean();if(mode==='mixed'){state.mixed=data.results[0].result;state.week=0;state.selectedAgent=null;positions.clear();renderMixed();}else if(mode==='ecology')state.ecology=data.results;else {state.sweep={key:sweepKey,config,results:data.results};state.sweeps[sweepKey]=state.sweep;$('#sweepKey').value=sweepKey;}
+      clean();if(mode==='mixed'){applyMixed(data.results[0].result);}else if(mode==='ecology')state.ecology=data.results;else {state.sweep={key:sweepKey,config,results:data.results};state.sweeps[sweepKey]=state.sweep;$('#sweepKey').value=sweepKey;}
       $('#runStatus').textContent=`完成 · ${Math.round((performance.now()-start)/1000)} 秒 · 結果已更新`;
-      setView(mode);toast('實驗完成，結果已更新。');
+      setView(state.view);toast('實驗完成，結果已更新。');
     }
-    if(data.type==='error'){clean();$('#runStatus').textContent=`運算失敗：${data.message}`;toast(data.message);}
+    if(data.type==='error'){clean();$('#runStatus').textContent=`運算失敗：${data.message}`;toast(data.message);checkStale();}
   };
-  worker.onerror=e=>{clean();$('#runStatus').textContent='運算失敗，請重新執行。';toast(e.message||'無法載入模擬引擎。');};
+  worker.onerror=e=>{if(state.worker!==worker)return;clean();$('#runStatus').textContent='運算失敗，請重新執行。';toast(e.message||'無法載入模擬引擎。');checkStale();};
   worker.postMessage({config,mode,sweepKey});
 }
-function stopRun(){if(!state.worker)return;state.worker.terminate();state.worker=null;$('#runButton').disabled=false;$('#cancelButton').hidden=true;$('#progressTrack').hidden=true;$('#runStatus').textContent='已停止 · 保留上次完整結果';}
+function stopRun(){if(!state.worker)return;state.worker.onmessage=null;state.worker.onerror=null;state.worker.terminate();state.worker=null;$('#runButton').disabled=false;$('#cancelButton').hidden=true;$('#progressTrack').hidden=true;$('#runStatus').textContent='已停止 · 可重新執行或切換策略';checkStale();}
 
 // Replay is the recorded first season. Positions interpolate between actual weekly states.
 const positions=new Map();let targets=[],frameHandle=null,lastFrame=0;
@@ -160,19 +182,20 @@ $('#exportButton').onclick=()=>$('#exportDialog').showModal();$('#closeExport').
 $$('dialog').forEach(d=>d.addEventListener('click',e=>{const r=d.getBoundingClientRect();if(e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))d.close();}));
 $$('.tab').forEach(b=>b.onclick=()=>setView(b.dataset.view));
 $('#configForm').addEventListener('input',()=>{updateOutputs();checkStale();});
+$('#strategyCount').addEventListener('change',syncStrategySelection);
 $('#configForm').addEventListener('submit',e=>{e.preventDefault();startRun();});$('#cancelButton').onclick=stopRun;
-$('#reset').onclick=()=>{setForm(LARGE_CONFIG);checkStale();toast('已重設為 12,000 人、12 種策略。');};
+$('#reset').onclick=()=>{setForm(LARGE_CONFIG);syncStrategySelection();toast('已重設為 12,000 人、12 種策略。');};
 $('#equalMix').onclick=()=>{renderMixture(Array(12).fill(1));updateOutputs();checkStale();};
 $('#replayFilter').onchange=()=>{renderReplay();$('.arena-wrap').scrollTop=0;};
-$('#sweepKey').onchange=()=>{const key=$('#sweepKey').value;if(state.sweeps[key]){state.sweep=state.sweeps[key];renderSweep();updateMeta();}else checkStale();};
+$('#sweepKey').onchange=()=>{const key=$('#sweepKey').value;if(state.sweeps[key]){state.sweep=state.sweeps[key];setView('sweep');}else checkStale();};
 $('#playReplay').onclick=toggleReplay;$('#weekSlider').oninput=e=>{stopReplay();state.week=Number(e.target.value);renderReplay();};
 $('#playSpeed').onchange=()=>{if(state.playing){clearTimeout(state.timer);state.timer=setTimeout(tickReplay,Number($('#playSpeed').value));}};
 $('#arena').onclick=e=>{const rect=e.currentTarget.getBoundingClientRect(),x=(e.clientX-rect.left)*1100/rect.width,y=(e.clientY-rect.top)*e.currentTarget.height/rect.height;let nearest=null,d=20;for(const t of targets){const p=positions.get(t.id),distance=Math.hypot(x-p.x,y-p.y);if(distance<d){d=distance;nearest=t;}}if(nearest){showParticipant(nearest.id);lastFrame=performance.now()-20;animateArena(performance.now());}};
 $('#findParticipant').onclick=()=>{const id=Number($('#participantId').value)-1,population=state.mixed?.replay?.agents.length||0;if(!Number.isInteger(id)||id<0||id>=population){toast(`請輸入 1–${fmt(population)} 的參賽者編號。`);return;}state.selectedAgent=id;$('#replayFilter').value=String(state.mixed.replay.agents[id].k);renderReplay();const target=targets.find(t=>t.id===id);if(target)$('.arena-wrap').scrollTop=Math.max(0,target.y*$('#arena').clientWidth/1100-120);};
 window.addEventListener('beforeunload',()=>{if(state.worker)state.worker.terminate();});
 function normalizeResult(r){r.config=validateConfig(r.config);return r;}
-$('#classicBaseline').onclick=async()=>{if(state.worker){toast('請先停止目前實驗。');return;}try{const response=await fetch('./baseline.json');if(!response.ok)throw Error('無法載入基準');state.classic=normalizeResult(await response.json());state.mixed=state.classic;state.week=0;state.selectedAgent=null;positions.clear();setForm(state.classic.config);renderMixed();setView('mixed');$('#runStatus').textContent='已載入原始 700 人、7 策略、1,000 季基準';}catch(e){toast(e.message);}};
-async function init(){try{const response=await fetch('./large-baseline.json');if(!response.ok)throw Error('大型市場結果暫時無法讀取');state.mixed=normalizeResult(await response.json());renderMixed();updateMeta();$('#runStatus').textContent=`已載入 ${fmt(state.mixed.config.population)} 人、${state.mixed.config.strategyCount} 策略、${state.mixed.seasons} 季結果`;}catch(e){$('#resultMeta').textContent=e.message;$('#runStatus').textContent='請按執行，產生大型市場結果。';}
+$('#classicBaseline').onclick=async()=>{if(state.worker){toast('請先停止目前實驗。');return;}try{const response=await fetch('./baseline.json');if(!response.ok)throw Error('無法載入基準');state.classic=normalizeResult(await response.json());setForm(state.classic.config);applyMixed(state.classic);setView('mixed');$('#runStatus').textContent='已載入原始 700 人、7 策略、1,000 季基準';}catch(e){toast(e.message);}};
+async function init(){try{const response=await fetch('./large-baseline.json');if(!response.ok)throw Error('大型市場結果暫時無法讀取');const baseline=normalizeResult(await response.json());rememberMixed(baseline);if(!state.mixed&&!state.worker&&!state.strategyLinked){applyMixed(baseline);updateMeta();$('#runStatus').textContent=`已載入 ${fmt(baseline.config.population)} 人、${baseline.config.strategyCount} 策略、${baseline.seasons} 季結果`;}}catch(e){$('#resultMeta').textContent=e.message;$('#runStatus').textContent='請按執行，產生大型市場結果。';}
   try{const response=await fetch('./presets.json');if(response.ok){const presets=await response.json();for(const p of presets.ecology)normalizeResult(p.result);if(!state.ecology)state.ecology=presets.ecology;for(const [key,value] of Object.entries(presets.sweeps)){value.config=validateConfig(value.config);value.results.forEach(p=>normalizeResult(p.result));if(!state.sweeps[key])state.sweeps[key]=value;}if(!state.sweep)state.sweep=state.sweeps[$('#sweepKey').value];if(state.view==='ecology')renderEcology();if(state.view==='sweep')renderSweep();updateMeta();}}catch{/* Custom experiments remain available without bundled presets. */}
 }
 init();
