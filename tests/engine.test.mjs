@@ -75,7 +75,7 @@ test('一萬兩千人完整單季，索引、黑名單與 HC 不越界',()=>{
 });
 test('原七策略 700 人同一種子的每位角色與每週路徑完全相容',()=>{
   const reference=JSON.parse(readFileSync(new URL('../dist/baseline.json',import.meta.url),'utf8'));
-  const s=simulateSeason(reference.config,reference.mix,0,true);
+  const s=simulateSeason({...reference.config,timingMode:0},reference.mix,0,true);
   assert.deepEqual(s.frames,reference.replay.frames);assert.deepEqual(s.agents.map(({needsSponsor,...a})=>a),reference.replay.agents);assert.deepEqual(s.firms,reference.replay.firms);
 });
 test('以週數直方圖彙整後，中位數與平均數仍精確',()=>{

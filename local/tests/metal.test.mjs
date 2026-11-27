@@ -15,7 +15,7 @@ test('Metal validates buffer arguments and preserves edge seeds',()=>{
   for(const seed of [0,1,2147483647,4294967295]){const a=random(seed),b=metalRandom(seed,16384);for(let i=0;i<25000;i++)assert.equal(a(),b());}
 });
 test('Full season, finite HC and all participant frames are identical on Metal',()=>{
-  for(const config of [DEFAULT_CONFIG,LARGE_CONFIG,{...DEFAULT_CONFIG,visaShare:1,seed:99}]){
+  for(const config of [DEFAULT_CONFIG,{...LARGE_CONFIG,weeks:26},{...DEFAULT_CONFIG,visaShare:1,seed:99}]){
     assert.deepEqual(simulateSeason(config,null,0,true,metalRandom),simulateSeason(config,null,0,true));
   }
 });

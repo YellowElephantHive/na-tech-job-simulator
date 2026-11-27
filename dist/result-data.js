@@ -7,12 +7,12 @@ export function cohortStats(result,key='all'){
   // Historical results describe one homogeneous population; retain their model version.
   const share=validateConfig(result.config).visaShare;
   if((key==='required'&&share===1)||(key==='unrestricted'&&share===0))return result.stats;
-  return result.stats.map(s=>({...Object.fromEntries(Object.entries(s).map(([k,v])=>[k,typeof v==='number'?0:v])),id:s.id,winRate:null,ci:null,atsRate:null,conversion:null,visaRejectionRate:null,medianWeek:null,meanWeek:null,utility:null,weekly:Array(16).fill(null)}));
+  return result.stats.map(s=>({...Object.fromEntries(Object.entries(s).map(([k,v])=>[k,typeof v==='number'?0:v])),id:s.id,winRate:null,ci:null,atsRate:null,conversion:null,visaRejectionRate:null,medianWeek:null,meanWeek:null,utility:null,weekly:Array(result.config.weeks??16).fill(null)}));
 }
 export const cohortPopulation=(r,key)=>cohortStats(r,key).reduce((n,s)=>n+s.n,0)/r.seasons;
 export function resultCSV(plans){
-  const keys=['scenario','model_version','cohort','strategy','seasons','seed','visa_share','agents_per_season','win_rate','ci95_half_width','applications_per_season','visa_rejected_per_season','visa_rejection_rate','ats_rate','interview_to_offer','median_week','mean_utility','market_fill_rate','config_json'];
-  const rows=plans.flatMap(p=>['all',...COHORTS].flatMap(key=>cohortStats(p.result,key).filter(s=>p.result.stats[s.id].n).map(s=>[p.label,p.result.version,COHORT_LABELS[key],STRATEGIES[s.id].name,p.result.seasons,p.result.config.seed,validateConfig(p.result.config).visaShare,s.n/p.result.seasons,s.winRate,s.ci,s.applications/p.result.seasons,s.visaRejected/p.result.seasons,s.applications?s.visaRejected/s.applications:null,s.atsRate,s.conversion,s.medianWeek,s.utility,p.result.fill,JSON.stringify(p.result.config)])));
+  const keys=['scenario','model_version','cohort','strategy','seasons','seed','visa_share','agents_per_season','win_rate','ci95_half_width','applications_per_season','visa_rejected_per_season','visa_rejection_rate','ats_rate','interview_to_offer','median_week','mean_utility','market_fill_rate','weeks','timing_mode','mean_response_weeks','mean_successful_application_weeks','pending_people_per_season','population_median_week','config_json'];
+  const rows=plans.flatMap(p=>['all',...COHORTS].flatMap(key=>cohortStats(p.result,key).filter(s=>p.result.stats[s.id].n).map(s=>[p.label,p.result.version,COHORT_LABELS[key],STRATEGIES[s.id].name,p.result.seasons,p.result.config.seed,validateConfig(p.result.config).visaShare,s.n/p.result.seasons,s.winRate,s.ci,s.applications/p.result.seasons,s.visaRejected/p.result.seasons,s.applications?s.visaRejected/s.applications:null,s.atsRate,s.conversion,s.medianWeek,s.utility,p.result.fill,p.result.config.weeks??16,p.result.config.timingMode??0,s.meanResponseWeeks,s.meanApplicationWeeks,s.pendingAtEnd==null?null:s.pendingAtEnd/p.result.seasons,s.populationMedianWeek,JSON.stringify(p.result.config)])));
   const quote=x=>`"${String(x??'').replaceAll('"','""')}"`;
   return '\uFEFF'+[keys,...rows].map(row=>row.map(quote).join(',')).join('\r\n');
 }

@@ -14,6 +14,8 @@ let metal=null,metalError=null;
 try{metal=(await import('./metal-random.mjs')).metalInfo();}catch(e){metalError=e.message;}
 const fingerprint=createHash('sha256');for(const p of ['dist/engine.js','dist/experiments.js','local/runner.mjs','local/season-worker.mjs','local/metal-random.mm','local/metal-random.mjs'])fingerprint.update(await readFile(resolve(root,p)));
 const engineHash=fingerprint.digest('hex');await mkdir(cache,{recursive:true});
+const lastResult=resolve(root,'outputs/local-last-result.json');let savedSequence=0;
+async function saveLast(result){if(result.mode!=='mixed')return;const temp=lastResult+`.${process.pid}.${savedSequence++}.tmp`;await writeFile(temp,JSON.stringify(result.results[0].result));await rename(temp,lastResult);}
 const origins=new Set([`http://127.0.0.1:${port}`,`http://localhost:${port}`]),hosts=new Set([`127.0.0.1:${port}`,`localhost:${port}`]);
 const json=(res,status,value)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(value));};
 let active=null;
@@ -23,6 +25,7 @@ const server=http.createServer(async(req,res)=>{
     if(req.headers.origin&&!origins.has(req.headers.origin)){json(res,403,{error:'Origin is not allowed'});return;}
     const url=new URL(req.url,'http://localhost');
     if(req.method==='GET'&&url.pathname==='/api/capabilities'){json(res,200,{local:true,modelVersion:VERSION,metal:!!metal,device:metal?.device,unifiedMemory:metal?.unifiedMemory,metalError,maxWorkers,recommendedWorkers});return;}
+    if(req.method==='GET'&&url.pathname==='/api/last-result'){try{const result=JSON.parse(await readFile(lastResult,'utf8'));if(result.version!==VERSION){json(res,404,{error:'No result for this model version'});return;}json(res,200,result);}catch(e){if(e.code!=='ENOENT')throw e;json(res,404,{error:'No completed local run'});}return;}
     if(req.method==='POST'&&url.pathname==='/api/run'){
       if(!req.headers['content-type']?.startsWith('application/json')){json(res,415,{error:'JSON required'});return;}
       let size=0,chunks=[];for await(const chunk of req){size+=chunk.length;if(size>65536){json(res,413,{error:'Request is too large'});return;}chunks.push(chunk);}
@@ -36,7 +39,7 @@ const server=http.createServer(async(req,res)=>{
       const cacheFile=resolve(cache,key+'.json');
       try{
         const stored=JSON.parse(await readFile(cacheFile,'utf8'));stored.execution={...stored.execution,cacheHit:true};for(const p of stored.results)p.result.execution=stored.execution;
-        res.writeHead(200,{'Content-Type':'application/x-ndjson','Cache-Control':'no-store'});res.end(JSON.stringify(stored)+'\n');return;
+        await saveLast(stored);res.writeHead(200,{'Content-Type':'application/x-ndjson','Cache-Control':'no-store'});res.end(JSON.stringify(stored)+'\n');return;
       }catch(e){if(e.code!=='ENOENT'&&!(e instanceof SyntaxError))throw e;}
       if(active){json(res,409,{error:'另一個本機實驗仍在運算，請先停止。'});return;}
       const controller=new AbortController();active=controller;
@@ -44,7 +47,7 @@ const server=http.createServer(async(req,res)=>{
       res.on('close',()=>{if(!res.writableEnded){controller.abort();if(active===controller)active=null;}});
       try{
         const result=await runLocal(request,{signal:controller.signal,onProgress:p=>{if(!res.destroyed)res.write(JSON.stringify(p)+'\n');}});
-        if(!controller.signal.aborted){const contents=JSON.stringify(result);const temp=cacheFile+'.tmp';await writeFile(temp,contents);await rename(temp,cacheFile);if(!res.destroyed)res.end(contents+'\n');}
+        if(!controller.signal.aborted){const contents=JSON.stringify(result);const temp=cacheFile+'.tmp';await writeFile(temp,contents);await rename(temp,cacheFile);await saveLast(result);if(!res.destroyed)res.end(contents+'\n');}
       }catch(e){if(!res.destroyed)res.end(JSON.stringify({type:'error',message:e.message})+'\n');}
       finally{if(active===controller)active=null;}
       return;
