@@ -6,6 +6,7 @@ import {dirname,resolve,extname} from 'node:path';
 import {createHash} from 'node:crypto';
 import {runLocal,maxWorkers,recommendedWorkers} from './runner.mjs';
 import {experimentPlans} from '../dist/experiments.js';
+import {VERSION} from '../dist/engine.js';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),dist=resolve(root,'dist'),cache=resolve(root,'outputs/local-cache');
 const port=Number(process.env.NA_TECH_PORT||4180);
 if(!Number.isInteger(port)||port<1024||port>65535)throw Error('Invalid NA_TECH_PORT');
@@ -21,11 +22,12 @@ const server=http.createServer(async(req,res)=>{
     if(!hosts.has(req.headers.host)){json(res,403,{error:'Local access only'});return;}
     if(req.headers.origin&&!origins.has(req.headers.origin)){json(res,403,{error:'Origin is not allowed'});return;}
     const url=new URL(req.url,'http://localhost');
-    if(req.method==='GET'&&url.pathname==='/api/capabilities'){json(res,200,{local:true,metal:!!metal,device:metal?.device,unifiedMemory:metal?.unifiedMemory,metalError,maxWorkers,recommendedWorkers});return;}
+    if(req.method==='GET'&&url.pathname==='/api/capabilities'){json(res,200,{local:true,modelVersion:VERSION,metal:!!metal,device:metal?.device,unifiedMemory:metal?.unifiedMemory,metalError,maxWorkers,recommendedWorkers});return;}
     if(req.method==='POST'&&url.pathname==='/api/run'){
       if(!req.headers['content-type']?.startsWith('application/json')){json(res,415,{error:'JSON required'});return;}
       let size=0,chunks=[];for await(const chunk of req){size+=chunk.length;if(size>65536){json(res,413,{error:'Request is too large'});return;}chunks.push(chunk);}
       const request=JSON.parse(Buffer.concat(chunks).toString());
+      if(request.modelVersion&&request.modelVersion!==VERSION){json(res,409,{error:'模型版本不同，請重新啟動本機服務並重新整理網頁。'});return;}
       experimentPlans(request);
       if(!['cpu','metal'].includes(request.backend)||!Number.isInteger(request.workers)||request.workers<1||request.workers>maxWorkers){json(res,400,{error:'Invalid compute settings'});return;}
       if(request.backend==='metal'&&!metal){json(res,400,{error:'Metal unavailable: '+metalError});return;}

@@ -17,7 +17,7 @@ test('700 人 / 150 公司、有限 HC、流水線和每週統計守恆',()=>{
   s.frames.forEach(f=>{assert.equal(f.agents.length,700);assert.equal(f.cumulative,f.agents.filter(a=>a[2]===4).length);});
 });
 test('無贊助企業時，需要簽證者完全被硬過濾',()=>{
-  const s=simulateSeason({...c,visa:true,sponsorBig:0,sponsorTier2:0,sponsorSmall:0});
+  const s=simulateSeason({...c,visaShare:1,sponsorBig:0,sponsorTier2:0,sponsorSmall:0});
   assert.equal(s.hires,0);assert.equal(s.stats.reduce((n,x)=>n+x.ats,0),0);
   assert.ok(s.stats.every(x=>x.applications===x.visaRejected));
 });
@@ -76,7 +76,7 @@ test('一萬兩千人完整單季，索引、黑名單與 HC 不越界',()=>{
 test('原七策略 700 人同一種子的每位角色與每週路徑完全相容',()=>{
   const reference=JSON.parse(readFileSync(new URL('../dist/baseline.json',import.meta.url),'utf8'));
   const s=simulateSeason(reference.config,reference.mix,0,true);
-  assert.deepEqual(s.frames,reference.replay.frames);assert.deepEqual(s.agents,reference.replay.agents);assert.deepEqual(s.firms,reference.replay.firms);
+  assert.deepEqual(s.frames,reference.replay.frames);assert.deepEqual(s.agents.map(({needsSponsor,...a})=>a),reference.replay.agents);assert.deepEqual(s.firms,reference.replay.firms);
 });
 test('以週數直方圖彙整後，中位數與平均數仍精確',()=>{
   const config={...c,strategyCount:12},result=runBatch(config),weeks=STRATEGIES.map(()=>[]);

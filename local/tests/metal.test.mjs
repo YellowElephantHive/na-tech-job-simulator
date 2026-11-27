@@ -15,7 +15,7 @@ test('Metal validates buffer arguments and preserves edge seeds',()=>{
   for(const seed of [0,1,2147483647,4294967295]){const a=random(seed),b=metalRandom(seed,16384);for(let i=0;i<25000;i++)assert.equal(a(),b());}
 });
 test('Full season, finite HC and all participant frames are identical on Metal',()=>{
-  for(const config of [DEFAULT_CONFIG,LARGE_CONFIG,{...DEFAULT_CONFIG,visa:true,seed:99}]){
+  for(const config of [DEFAULT_CONFIG,LARGE_CONFIG,{...DEFAULT_CONFIG,visaShare:1,seed:99}]){
     assert.deepEqual(simulateSeason(config,null,0,true,metalRandom),simulateSeason(config,null,0,true));
   }
 });
@@ -28,7 +28,7 @@ test('Parallel CPU and Metal aggregate in seed order without changing results',a
 });
 test('Ecology and sensitivity retain their original scenario definitions',async()=>{
   for(const mode of ['ecology','sweep']){
-    const request={config:{...DEFAULT_CONFIG,seasons:2},mode,sweepKey:'visa',backend:'metal',workers:2};
+    const request={config:{...DEFAULT_CONFIG,seasons:2},mode,sweepKey:'visaShare',backend:'metal',workers:2};
     const plans=experimentPlans(request),done=await runLocal(request);assert.equal(done.results.length,plans.length);
     for(let i=0;i<plans.length;i++){const expected=runBatch(plans[i].config,plans[i].mix);expected.replay=null;const {execution,...actual}=done.results[i].result;assert.deepEqual(actual,expected);}
   }

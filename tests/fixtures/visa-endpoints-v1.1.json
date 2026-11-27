@@ -1,0 +1,150 @@
+{
+  "source": "v1.2.0-local-metal",
+  "modelVersion": "1.1.0",
+  "cases": [
+    {
+      "config": {
+        "seasons": 1,
+        "seed": 2026,
+        "population": 700,
+        "scaleOpenings": true,
+        "strategyCount": 7,
+        "mixture": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "aiPenetration": 0.8,
+        "aiReduction": 0.2,
+        "exploration": 0.3,
+        "detectOA": 0.15,
+        "detectOnsite": 0.5,
+        "visa": false,
+        "capacity": 12,
+        "ghostRate": 0.06,
+        "inflation": 0.012,
+        "sponsorBig": 0.9,
+        "sponsorTier2": 0.65,
+        "sponsorSmall": 0.18
+      },
+      "digest": "8fe1250e7aa85021d3a241c2dc27f9f3054bcab89e0f54d9bedb3beb1fc660e3"
+    },
+    {
+      "config": {
+        "seasons": 1,
+        "seed": 2026,
+        "population": 700,
+        "scaleOpenings": true,
+        "strategyCount": 7,
+        "mixture": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "aiPenetration": 0.8,
+        "aiReduction": 0.2,
+        "exploration": 0.3,
+        "detectOA": 0.15,
+        "detectOnsite": 0.5,
+        "visa": true,
+        "capacity": 12,
+        "ghostRate": 0.06,
+        "inflation": 0.012,
+        "sponsorBig": 0.9,
+        "sponsorTier2": 0.65,
+        "sponsorSmall": 0.18
+      },
+      "digest": "f14ffb5cfa6be946412c3acafcb6effc93dccc1b4eaace1077909999478a7d05"
+    },
+    {
+      "config": {
+        "seasons": 1,
+        "seed": 2026,
+        "population": 12000,
+        "scaleOpenings": true,
+        "strategyCount": 12,
+        "mixture": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "aiPenetration": 0.8,
+        "aiReduction": 0.2,
+        "exploration": 0.3,
+        "detectOA": 0.15,
+        "detectOnsite": 0.5,
+        "visa": false,
+        "capacity": 12,
+        "ghostRate": 0.06,
+        "inflation": 0.012,
+        "sponsorBig": 0.9,
+        "sponsorTier2": 0.65,
+        "sponsorSmall": 0.18
+      },
+      "digest": "6166af43dba3ac078666c70f9cca0aaeb47e2499ce70dd22f771f5a14b082e56"
+    },
+    {
+      "config": {
+        "seasons": 1,
+        "seed": 2026,
+        "population": 12000,
+        "scaleOpenings": true,
+        "strategyCount": 12,
+        "mixture": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "aiPenetration": 0.8,
+        "aiReduction": 0.2,
+        "exploration": 0.3,
+        "detectOA": 0.15,
+        "detectOnsite": 0.5,
+        "visa": true,
+        "capacity": 12,
+        "ghostRate": 0.06,
+        "inflation": 0.012,
+        "sponsorBig": 0.9,
+        "sponsorTier2": 0.65,
+        "sponsorSmall": 0.18
+      },
+      "digest": "c7551c11f570683cbd8e4f23b81635525d685d9d0e586f3a9f1c6ab9991306d9"
+    }
+  ]
+}
