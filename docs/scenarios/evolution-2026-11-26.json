@@ -1,0 +1,74 @@
+{
+  "config": {
+    "seasons": 1000,
+    "seed": 2026,
+    "weeks": 26,
+    "timingMode": 1,
+    "responseWeeks": 2,
+    "interviewWeeks": 3,
+    "offerDelayWeeks": 3,
+    "population": 12000,
+    "scaleOpenings": true,
+    "strategyCount": 7,
+    "mixture": [
+      20,
+      30,
+      30,
+      10,
+      2,
+      1,
+      7,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "aiPenetration": 1,
+    "aiReduction": 0.5,
+    "exploration": 0.45,
+    "detectOA": 0.8,
+    "detectOnsite": 0.8,
+    "visaShare": 0.1,
+    "capacity": 15,
+    "ghostRate": 0.1,
+    "inflation": 0.03,
+    "sponsorBig": 0.3,
+    "sponsorTier2": 0.06,
+    "sponsorSmall": 0.06
+  },
+  "evolution": {
+    "cohort": "required",
+    "learningRate": 0.8,
+    "floor": 0.25,
+    "window": 8,
+    "shareTolerance": 0.4,
+    "payoffTolerance": 0.005,
+    "seasonsPerRound": 50,
+    "minRounds": 73,
+    "maxRounds": 109,
+    "workers": 8,
+    "phases": [
+      {
+        "startRound": 0,
+        "selectionPower": 1
+      },
+      {
+        "startRound": 45,
+        "selectionPower": 4
+      },
+      {
+        "startRound": 57,
+        "selectionPower": 1
+      }
+    ]
+  },
+  "validation": {
+    "seasons": 1000,
+    "seed": 2026,
+    "independentSeed": 20261126,
+    "invasionShare": 1
+  },
+  "modelVersion": "1.3.0",
+  "adaptationVersion": "1.1.0"
+}
