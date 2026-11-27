@@ -2,7 +2,42 @@
 
 依系統規格書實作的離散時間多代理人模擬器。v1.1 保留原始七種策略，新增五種混合打法，支援每季 700–12,000 人與自訂策略比例。所有策略使用相同能力與背景分布；主排行使用 16 週內是否取得 Offer。
 
-## 開啟
+## 本機 Metal 加速版
+
+雙擊專案內的 `Start Local.command`，或在此目錄執行：
+
+```sh
+npm run local
+```
+
+開啟 <http://127.0.0.1:4180>。啟動視窗保持開啟；在終端機按 `Ctrl+C` 停止服務。服務只接受本機連線。這台 M3 Pro 的 Node.js、編譯工具與 Metal 模組已準備完成，不需要安裝 npm 套件。
+
+左側「本機加速」預設使用 **Metal GPU ＋ 4 個並行招募季**。可切換純 CPU，或調整為 1–8 個並行招募季。Metal 批次產生隨機數，多核心 CPU 執行投遞、篩選、面試和名額配對。三種實驗、策略比例、人數連動與完整角色回放均沿用相同引擎。
+
+相同版本、參數及運算設定的結果會存入 `outputs/local-cache/`，下次直接載入。改參數會取消舊運算；按「停止運算」也會終止後端 worker。結果會顯示使用的引擎與是否命中快取。
+
+首次啟動會以 Apple Command Line Tools 與 Node.js headers 編譯 `local/build/metal-random.node`；Metal shader 在執行時編譯，不需獨立安裝 Metal Toolchain。若 Metal 無法使用，介面提供本機多核心 CPU。換 Node.js 安裝位置或硬體後，可執行 `npm run build:metal -- --force` 重建。
+
+```sh
+npm test                     # 原模型的 15 項測試
+npm run test:local           # GPU、並行、回放一致性與取消測試
+npm run bench:local -- 20 2  # 12,000 人 × 20 季，每組測兩次
+```
+
+Metal 已逐個核對 3,000 萬個隨機值，並核對完整招募季、角色回放與批次彙整。相同 seed 的結果與原版一致，模型版本仍為 v1.1.0。新測速輸出在 `outputs/local-benchmark.json`；測速會比對四種引擎配置的完整結果雜湊。本次量測的原始紀錄已納入 Git：[M3 Pro 測速紀錄](docs/benchmarks/metal-m3-pro-2026-11-26.json)。
+
+M3 Pro（14 核 GPU、18 GB 記憶體）實測：12,000 人、12 策略、20 季，未使用結果快取，每組兩次取平均，包含 worker 啟動與首季完整回放。四組結果雜湊相同。
+
+| 運算配置 | 平均耗時 | 相對單 CPU worker |
+| --- | ---: | ---: |
+| CPU × 1 | 13.50 秒 | 1.00× |
+| Metal ＋ CPU × 1 | 10.75 秒 | 1.26× |
+| CPU × 4 | 4.96 秒 | 2.72× |
+| Metal ＋ CPU × 4 | 4.35 秒 | 3.11× |
+
+加速主要來自獨立招募季並行；在四個 worker 下，Metal 再減少約 12% 時間。小市場的 GPU 啟動成本可能抵銷收益，可直接切回純 CPU 比較。
+
+## 瀏覽器單核心版
 
 需要 Node.js 20+ 與 Python 3，不需要安裝 npm 套件。
 
@@ -55,6 +90,10 @@ node scripts/generate-presets.mjs
 
 - `dist/engine.js`：可在瀏覽器與 Node 執行的純模擬引擎。
 - `dist/worker.js`：瀏覽器批次實驗與進度訊息。
+- `dist/experiments.js`：本機與瀏覽器共用的實驗情境。
+- `local/server.mjs` / `local/runner.mjs`：本機服務、多核心排程與結果快取。
+- `local/metal-random.mm`：原生 Metal 計算與 Node.js 介面。
+- `Start Local.command`：macOS 雙擊啟動入口。
 - `dist/app.js`：控制面板、結果、CSV/JSON 與角色回放。
 - `dist/visuals.js`：人物 SVG、圖表與核對後的文獻說明。
 - `dist/baseline.json` / `dist/presets.json`：由引擎產生的預設結果。

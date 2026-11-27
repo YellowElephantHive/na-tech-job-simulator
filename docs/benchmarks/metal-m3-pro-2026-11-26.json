@@ -1,0 +1,124 @@
+{
+  "createdAt": "2026-11-27T00:21:20.401Z",
+  "device": "Apple M3 Pro",
+  "population": 12000,
+  "seasons": 20,
+  "repeats": 2,
+  "identical": true,
+  "runs": [
+    {
+      "repeat": 0,
+      "backend": "cpu",
+      "workers": 1,
+      "seconds": 13.191171042,
+      "hires": 3500.75,
+      "digest": "6741399b2b7811edf638530cb5fb86f4472d6def6a37797862dd182cb1f1d611"
+    },
+    {
+      "repeat": 0,
+      "backend": "metal",
+      "workers": 4,
+      "seconds": 4.099552791999999,
+      "hires": 3500.75,
+      "digest": "6741399b2b7811edf638530cb5fb86f4472d6def6a37797862dd182cb1f1d611",
+      "gpu": {
+        "dispatches": 3814,
+        "numbers": 552927232,
+        "gpuSeconds": 0.12220883229747415,
+        "wallSeconds": 0.46441020299999997
+      }
+    },
+    {
+      "repeat": 0,
+      "backend": "metal",
+      "workers": 1,
+      "seconds": 10.997264375000002,
+      "hires": 3500.75,
+      "digest": "6741399b2b7811edf638530cb5fb86f4472d6def6a37797862dd182cb1f1d611",
+      "gpu": {
+        "dispatches": 3814,
+        "numbers": 552927232,
+        "gpuSeconds": 0.09212654118891805,
+        "wallSeconds": 0.4058730779999997
+      }
+    },
+    {
+      "repeat": 0,
+      "backend": "cpu",
+      "workers": 4,
+      "seconds": 5.038455582999999,
+      "hires": 3500.75,
+      "digest": "6741399b2b7811edf638530cb5fb86f4472d6def6a37797862dd182cb1f1d611"
+    },
+    {
+      "repeat": 1,
+      "backend": "cpu",
+      "workers": 4,
+      "seconds": 4.876185333000001,
+      "hires": 3500.75,
+      "digest": "6741399b2b7811edf638530cb5fb86f4472d6def6a37797862dd182cb1f1d611"
+    },
+    {
+      "repeat": 1,
+      "backend": "metal",
+      "workers": 1,
+      "seconds": 10.509666124999995,
+      "hires": 3500.75,
+      "digest": "6741399b2b7811edf638530cb5fb86f4472d6def6a37797862dd182cb1f1d611",
+      "gpu": {
+        "dispatches": 3814,
+        "numbers": 552927232,
+        "gpuSeconds": 0.09422895917668939,
+        "wallSeconds": 0.40625183699999984
+      }
+    },
+    {
+      "repeat": 1,
+      "backend": "metal",
+      "workers": 4,
+      "seconds": 4.595313625000003,
+      "hires": 3500.75,
+      "digest": "6741399b2b7811edf638530cb5fb86f4472d6def6a37797862dd182cb1f1d611",
+      "gpu": {
+        "dispatches": 3814,
+        "numbers": 552927232,
+        "gpuSeconds": 0.09285820845980197,
+        "wallSeconds": 0.41294374999999994
+      }
+    },
+    {
+      "repeat": 1,
+      "backend": "cpu",
+      "workers": 1,
+      "seconds": 13.809974875,
+      "hires": 3500.75,
+      "digest": "6741399b2b7811edf638530cb5fb86f4472d6def6a37797862dd182cb1f1d611"
+    }
+  ],
+  "summary": [
+    {
+      "backend": "cpu",
+      "workers": 1,
+      "meanSeconds": 13.500572958500001,
+      "speedup": 1
+    },
+    {
+      "backend": "metal",
+      "workers": 4,
+      "meanSeconds": 4.347433208500001,
+      "speedup": 3.1054123918692973
+    },
+    {
+      "backend": "metal",
+      "workers": 1,
+      "meanSeconds": 10.753465249999998,
+      "speedup": 1.2554625550587057
+    },
+    {
+      "backend": "cpu",
+      "workers": 4,
+      "meanSeconds": 4.957320458,
+      "speedup": 2.72336095132061
+    }
+  ]
+}

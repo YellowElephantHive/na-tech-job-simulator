@@ -74,8 +74,8 @@ export function matchOffers(lists, firms, agents){
   return {held,used,proposals};
 }
 
-export function simulateSeason(input={},mix=null,seasonIndex=0,trace=false){
-  const c=validateConfig(input), seed=(c.seed+Math.imul(seasonIndex+1,0x9E3779B1))>>>0, r=random(seed), er=random(seed^0xa5a5a5a5);
+export function simulateSeason(input={},mix=null,seasonIndex=0,trace=false,randomFactory=random){
+  const c=validateConfig(input), seed=(c.seed+Math.imul(seasonIndex+1,0x9E3779B1))>>>0, r=randomFactory(seed), er=randomFactory(seed^0xa5a5a5a5);
   mix=mix??configuredMix(c);
   const market=marketSize(c),firmCount=market.firms,counts=countsFromMix(c.population,mix),stats=STRATEGIES.map(emptyStats);
   const firms=Array.from({length:firmCount},(_,id)=>{

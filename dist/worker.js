@@ -1,8 +1,8 @@
-import {validateConfig,configuredMix,createAccumulator,simulateSeason,accumulate,finish,EXPERIMENTS,SWEEPS} from './engine.js';
+import {validateConfig,createAccumulator,simulateSeason,accumulate,finish} from './engine.js';
+import {experimentPlans} from './experiments.js';
 self.onmessage=({data})=>{
   try {
-    const {config,mode,sweepKey}=data,c=validateConfig(config),mix=configuredMix(c);
-    const plans=mode==='ecology'?EXPERIMENTS.slice(1).map(e=>({id:e.id,label:e.label,mix:e.mix,config:c})):mode==='sweep'?SWEEPS[sweepKey].values.map(v=>({id:String(v),value:v,label:typeof v==='boolean'?(v?'需要簽證':'不需簽證'):`${Math.round(v*100)}%`,mix,config:{...c,[sweepKey]:v}})):[{id:'mixed',label:`${c.strategyCount} 策略混合`,mix,config:c}];
+    const {config,mode,sweepKey}=data,c=validateConfig(config),plans=experimentPlans(data);
     const results=[];let done=0,total=c.seasons*plans.length,last=0;
     for(const plan of plans){
       const acc=createAccumulator(plan.config,plan.mix);
