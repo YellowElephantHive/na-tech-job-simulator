@@ -1,1 +1,1 @@
-{"name":"na-tech-job-simulator","version":"1.1.1","private":true,"type":"module","scripts":{"test":"node --test tests/*.test.mjs","preview":"python3 -m http.server 4173 --directory dist","bench":"node scripts/benchmark.mjs"}}
+{"name":"na-tech-job-simulator","version":"1.1.2","private":true,"type":"module","scripts":{"test":"node --test tests/*.test.mjs","preview":"python3 -m http.server 4173 --directory dist","bench":"node scripts/benchmark.mjs"}}
