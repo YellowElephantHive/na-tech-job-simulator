@@ -12,6 +12,7 @@ const configKey=c=>JSON.stringify(validateConfig(c));
 function rememberMixed(r){if(r.version!==VERSION)return;const key=configKey(r.config);mixedCache.delete(key);mixedCache.set(key,r);if(mixedCache.size>4)mixedCache.delete(mixedCache.keys().next().value);}
 function applyMixed(r){rememberMixed(r);state.mixed=r;state.week=0;state.selectedAgent=null;positions.clear();renderMixed();}
 const computeOptions=()=>({backend:$('#computeBackend').value,workers:Number($('#computeWorkers').value)});
+function showComputeReady(){const c=state.local;if(c)$('#computeInfo').textContent=computeOptions().backend==='metal'?`${c.device} · Metal 已連線`:'本機 CPU 引擎已連線';}
 async function initLocalCompute(){
   if(!['localhost','127.0.0.1'].includes(location.hostname))return;
   try{const response=await fetch('./api/capabilities');if(!response.ok)return;const capabilities=await response.json();if(!capabilities.local)return;state.local=capabilities;$('#localCompute').hidden=false;$('#computeBackend').innerHTML=(capabilities.metal?'<option value="metal">Metal GPU ＋ 多核心 CPU</option>':'')+'<option value="cpu">多核心 CPU</option>';$('#computeWorkers').innerHTML=Array.from({length:capabilities.maxWorkers},(_,i)=>`<option value="${i+1}">${i+1} 個並行招募季</option>`).join('');$('#computeWorkers').value=capabilities.recommendedWorkers;$('#computeInfo').textContent=capabilities.metal?`${capabilities.device} · Metal 已就緒`:'本機 CPU 引擎已就緒';}catch{}
@@ -126,10 +127,12 @@ function startRun(mode=state.view==='replay'?'mixed':state.view){
   stopReplay();state.runConfig={...config};state.runMode=mode;
   let worker;try{worker=state.local?new LocalRunWorker(computeOptions()):new Worker(new URL('./worker.js',import.meta.url),{type:'module'});}catch(e){toast(`無法啟動模擬：${e.message}`);return;}
   state.worker=worker;$('#runButton').disabled=true;$('#cancelButton').hidden=false;$('#progressTrack').hidden=false;$('#progressBar').style.width='0%';$('#runStatus').textContent='正在建立市場與參賽者…';checkStale();
+  if(state.local)$('#computeInfo').textContent='正在連線本機運算服務…';
   const start=performance.now();
   const clean=()=>{worker.terminate();state.worker=null;$('#runButton').disabled=false;$('#cancelButton').hidden=true;$('#progressTrack').hidden=true;};
   worker.onmessage=({data})=>{
     if(state.worker!==worker)return;
+    if(data.type==='connected')showComputeReady();
     if(data.type==='progress'){const elapsed=(performance.now()-start)/1000,remaining=data.done>4?Math.max(0,elapsed*(data.total/data.done-1)):null;$('#progressBar').style.width=`${data.done/data.total*100}%`;$('#runStatus').textContent=`${data.label} · ${fmt(data.done)} / ${fmt(data.total)} 季${remaining==null?'':` · 約剩 ${Math.ceil(remaining)} 秒`}`;syncResultVisibility();}
     if(data.type==='done'){
       clean();if(mode==='mixed'){applyMixed(data.results[0].result);}else if(mode==='ecology')state.ecology=data.results;else {state.sweep={key:sweepKey,config,results:data.results};state.sweeps[sweepKey]=state.sweep;$('#sweepKey').value=sweepKey;}
@@ -138,7 +141,7 @@ function startRun(mode=state.view==='replay'?'mixed':state.view){
     }
     if(data.type==='error'){clean();$('#runStatus').textContent=`運算失敗：${data.message}`;toast(data.message);checkStale();}
   };
-  worker.onerror=e=>{if(state.worker!==worker)return;clean();$('#runStatus').textContent='運算失敗，請重新執行。';toast(e.message||'無法載入模擬引擎。');checkStale();};
+  worker.onerror=e=>{if(state.worker!==worker)return;clean();const message=e.message||'無法載入模擬引擎。';$('#runStatus').textContent=message;if(e.code==='LOCAL_CONNECTION_FAILED'||e.code==='LOCAL_STREAM_INTERRUPTED')$('#computeInfo').textContent='本機服務未連線 · 請重新啟動 Start Local.command';toast(message);checkStale();};
   worker.postMessage({config,mode,sweepKey,modelVersion:VERSION});
 }
 function stopRun(){const active=state.worker||refreshTimer!==null;clearScheduledRefresh();if(!active)return;if(state.worker){state.worker.onmessage=null;state.worker.onerror=null;state.worker.terminate();state.worker=null;}$('#runButton').disabled=false;$('#cancelButton').hidden=true;$('#progressTrack').hidden=true;$('#runStatus').textContent='已停止 · 可重新執行或調整市場組成';checkStale();}

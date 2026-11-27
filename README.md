@@ -2,7 +2,7 @@
 
 依系統規格書實作的離散時間多代理人模擬器。保留原始七種策略，另有五種混合打法，支援每季 700–12,000 人與自訂策略比例。所有策略使用相同能力與背景分布；主排行使用 16 週內是否取得 Offer。現在需要與不需要簽證贊助的參賽者會在同一市場競爭。
 
-目前介面／套件版本為 **v1.3.0**，模型版本為 **v1.2.0**。版本與驗證紀錄見 [CHANGELOG.md](CHANGELOG.md)，後續開發遵循 [Git 追溯規則](AGENTS.md)。舊本機 Metal 基準標記為 `v1.2.0-local-metal`。
+目前介面／套件版本為 **v1.3.1**，模型版本為 **v1.2.0**。版本與驗證紀錄見 [CHANGELOG.md](CHANGELOG.md)，後續開發遵循 [Git 追溯規則](AGENTS.md)。舊本機 Metal 基準標記為 `v1.2.0-local-metal`。
 
 ## 混合簽證市場
 
@@ -22,6 +22,8 @@ npm run local
 
 開啟 <http://127.0.0.1:4180>。啟動視窗保持開啟；在終端機按 `Ctrl+C` 停止服務。服務只接受本機連線。這台 M3 Pro 的 Node.js、編譯工具與 Metal 模組已準備完成，不需要安裝 npm 套件。
 
+若頁面仍開著，但本機服務已停止，送出實驗會連線失敗。重新開啟 `Start Local.command`，等到顯示網址，再回到原頁按「執行」即可，無須重新整理或重填參數。斷線時介面會保留設定，顯示啟動方式；運算途中斷線也不會把部分進度當成完整結果。Metal 狀態會在送出請求時更新為連線中、已連線或未連線。
+
 左側「本機加速」預設使用 **Metal GPU ＋ 4 個並行招募季**。可切換純 CPU，或調整為 1–8 個並行招募季。Metal 批次產生隨機數，多核心 CPU 執行投遞、篩選、面試和名額配對。三種實驗、策略比例、人數連動與完整角色回放均沿用相同引擎。
 
 相同版本、參數及運算設定的結果會存入 `outputs/local-cache/`，下次直接載入。改參數會取消舊運算；按「停止運算」也會終止後端 worker。結果會顯示使用的引擎與是否命中快取。
@@ -29,7 +31,7 @@ npm run local
 首次啟動會以 Apple Command Line Tools 與 Node.js headers 編譯 `local/build/metal-random.node`；Metal shader 在執行時編譯，不需獨立安裝 Metal Toolchain。若 Metal 無法使用，介面提供本機多核心 CPU。換 Node.js 安裝位置或硬體後，可執行 `npm run build:metal -- --force` 重建。
 
 ```sh
-npm test                     # 26 項模型、分組與匯出測試
+npm test                     # 模型、分組、匯出與本機連線測試
 npm run test:local           # 6 項 GPU、並行、回放一致性與取消測試
 npm run bench:local -- 20 2  # 12,000 人 × 20 季，每組測兩次
 ```
