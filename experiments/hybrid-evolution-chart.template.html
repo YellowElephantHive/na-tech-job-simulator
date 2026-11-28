@@ -1,0 +1,36 @@
+<div id="hybrid-evolution-view">
+  <section data-viz-composition id="hybrid-evolution-shares">
+    <div data-viz-container></div>
+    <script type="application/json" data-viz-chart>__SHARES_CONFIG__</script>
+  </section>
+  <section data-viz-composition id="hybrid-evolution-invasion">
+    <div data-viz-container></div>
+    <script type="application/json" data-viz-chart>__RATES_CONFIG__</script>
+  </section>
+  <details>
+    <summary>逐輪十二策略人數與錄用件數</summary>
+    <div class="table-responsive">
+      <table class="table table-sm">
+        <thead><tr><th>輪次／實驗</th><th>策略</th><th>每季市場人數</th><th>招募季數</th><th>需贊助參賽人次</th><th>需贊助錄用人次</th></tr></thead>
+        <tbody id="hybrid-evolution-count-body"></tbody>
+      </table>
+    </div>
+  </details>
+  <script type="application/json" id="hybrid-evolution-count-data">__COUNT_ROWS__</script>
+</div>
+<style>
+  #hybrid-evolution-view { display: grid; gap: calc(var(--font-size-base) * 1); }
+</style>
+<script type="module">
+  import {mountChart} from 'https://persistent.oaistatic.com/plugins/visualize/charts/1.8.1/element.js';
+  const root=document.getElementById('hybrid-evolution-view');
+  for(const section of root.querySelectorAll('[data-viz-composition]')){
+    mountChart(section.querySelector('[data-viz-container]'),JSON.parse(section.querySelector('[data-viz-chart]').textContent));
+  }
+  const body=root.querySelector('#hybrid-evolution-count-body');
+  for(const row of JSON.parse(root.querySelector('#hybrid-evolution-count-data').textContent)){
+    const tr=document.createElement('tr');
+    for(const value of row){const td=document.createElement('td');td.textContent=typeof value==='number'?value.toLocaleString():value;tr.append(td);}
+    body.append(tr);
+  }
+</script>
