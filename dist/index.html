@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#13191c"><meta name="description" content="七種策略，同一場求職賽局。調整市場、播放招募季，找出策略如何改變結果。">
+  <meta name="theme-color" content="#13191c"><meta name="description" content="十二種策略，同一場求職賽局。調整市場、播放招募季，找出策略如何改變結果。">
   <title>NA-Tech · 求職策略實驗室</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23c2ee81'/%3E%3Cpath d='M11 29V11l18 18V11' fill='none' stroke='%2313191c' stroke-width='5'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./style.css"><script type="module" src="./app.js"></script>
 </head>
@@ -49,6 +49,7 @@
           <p id="marketPreview" class="market-preview"></p>
           <details class="mix-details"><summary>調整策略比例 <span id="mixSummary"></span></summary><p class="range-hint">輸入相對權重，自動換算人數；0 表示不參賽。停止輸入後會自動重算。</p><div id="mixControls"></div><button type="button" id="equalMix" class="text-button">恢復等比例</button></details>
           <label for="seasons">每個情境的招募季數</label><select id="seasons" name="seasons"><option value="10">10 季 · 功能試跑</option><option value="100" selected>100 季 · 快速試跑</option><option value="1000">1,000 季 · 標準實驗</option><option value="3000">3,000 季 · 加大樣本</option></select><div class="seed-row"><label for="seed">隨機種子<small>同一設定，可重現結果</small></label><input type="number" id="seed" name="seed" min="0" max="4294967295" value="2026" required></div></fieldset>
+        <p id="browserComputeHint" class="range-hint">在瀏覽器中運算；可先用 10／100 季試跑，大量實驗可<a href="https://github.com/YellowElephantHive/na-tech-job-simulator#本機-metal-加速版" target="_blank" rel="noopener">下載本機版</a>使用 Metal 加速。</p>
         <fieldset id="localCompute" class="run-fields" hidden><legend>本機加速</legend><label for="computeBackend">運算引擎</label><select id="computeBackend"></select><label for="computeWorkers">CPU 並行數</label><select id="computeWorkers"></select><p id="computeInfo" class="market-preview"></p></fieldset>
         <button id="runButton" type="submit" class="run-button"><span class="play-icon">▶</span><span id="runLabel">執行混合錦標賽</span></button><button type="button" id="cancelButton" class="cancel-button" hidden>停止運算</button>
         <div class="progress-area" aria-live="polite"><p id="runStatus">正在載入大型市場結果…</p><div id="progressTrack" class="progress-track" hidden><span id="progressBar"></span></div></div>
@@ -65,11 +66,11 @@
       <section id="resultPending" class="panel result-pending" role="status" hidden><p class="eyebrow">UPDATING THE MARKET</p><h2 id="pendingTitle"></h2><p id="pendingStatus"></p><p>完成後，排行榜、圖表與人物回放會一起更新。</p></section>
       <section id="mixedView" class="view">
         <p id="referralMarketSummary" class="visa-rejection" hidden></p>
-        <details id="referralEvolution" class="panel referral-comparison evolution-panel" open hidden>
+        <details id="referralEvolution" class="panel referral-comparison evolution-panel" hidden>
           <summary>25% 內推上限下，策略比例如何演化？</summary>
           <div id="referralEvolutionContent"></div>
         </details>
-        <details id="referralComparison" class="panel referral-comparison" open hidden>
+        <details id="referralComparison" class="panel referral-comparison" hidden>
           <summary>容量對照：限制內推後，hybrid 還領先嗎？</summary>
           <div id="referralComparisonContent"></div>
         </details>
@@ -82,7 +83,7 @@
       <section id="replayView" class="view" hidden><section class="panel arena-panel"><div class="panel-head"><div><p class="eyebrow" id="replayEyebrow">ONE SEASON, MANY STORIES</p><h2>招募季現場</h2></div><span id="replaySeed" class="subtle-tag"></span></div><p class="arena-intro">每個小人都是一名參賽者。大型市場可捲動查看全部角色，或篩選單一策略。</p><div class="replay-toolbar"><button id="playReplay" class="small-primary">▶ 播放</button><label for="weekSlider" id="weekLabel">第 0 / 16 週</label><input type="range" id="weekSlider" min="0" max="16" value="0"><select id="playSpeed" aria-label="播放速度"><option value="1300">1×</option><option value="650">2×</option><option value="300">4×</option></select></div><div class="replay-filter"><label for="replayFilter">顯示角色</label><select id="replayFilter"><option value="all">全部參賽者</option></select><span id="replayVisibleCount"></span></div><div class="arena-wrap"><canvas id="arena" width="1100" height="500" aria-label="參賽者的招募階段分布；詳細數字見下方每週摘要"></canvas></div><div id="weekSummary" class="week-summary" aria-live="polite"></div><div id="participantDetail" class="participant-detail">點選任一小人查看個人資料；也可用編號尋找。<label for="participantId">參賽者編號</label><input id="participantId" type="number" min="1" max="12000" value="1"><button id="findParticipant" class="quiet">查看</button><div id="participantInfo"></div></div><div id="arenaLegend" class="legend"></div></section><p class="under-note">這是混合錦標賽第一季的完整回放；排行榜則統計所有完成的招募季。畫面位置代表本週最遠進度。</p></section>
       <section id="ecologyView" class="view" hidden><div class="experiment-intro"><div><p class="eyebrow">MONOCULTURE & INVASION</p><h2>當所有人都這樣做，市場會怎樣？</h2><p>三場全員純種賽，加上兩場 90 / 10 比例入侵。人數沿用左側設定，比例依各情境固定。</p></div><span class="experiment-count">5 個情境</span></div><div id="ecologyContent"></div></section>
       <section id="sweepView" class="view" hidden><div class="experiment-intro"><div><p class="eyebrow">TEST THE RANKING</p><h2>換一種市場，策略還站得住嗎？</h2><p>固定其他條件，只改一個參數，看各種策略如何交叉、反轉。</p></div></div><div class="sweep-selector"><label for="sweepKey">掃描變數</label><select id="sweepKey"><option value="aiReduction">AI 初階職缺縮減 · 0–50%</option><option value="exploration">探索型 ATS 比例 · 0–60%</option><option value="detectOnsite">Onsite AI 偵測率 · 10–80%</option><option value="visaShare">需要贊助者比例 · 10–50%</option><option value="referralShare">內推占容量上限 · 10／25／50%</option></select><span>每個點都重新跑完整招募季</span></div><div id="sweepContent"></div></section>
-      <footer><span>NA—TECH LAB <b>v1.5.1 local</b></span><p>模型規則來自規格書，實驗在你的電腦上運算。</p><button id="methodFooter" class="text-button">查看模型與文獻</button></footer>
+      <footer><span>NA—TECH LAB <b id="runtimeLabel">v1.5.2 · 瀏覽器版</b></span><p>模型規則來自規格書，實驗在你的電腦上運算。</p><button id="methodFooter" class="text-button">查看模型與文獻</button></footer>
     </main>
   </div>
   <dialog id="methodDialog"><div class="dialog-head"><div><p class="eyebrow">THE RULES BEHIND THE GAME</p><h2>模型、規則與文獻</h2></div><button id="closeMethod" class="quiet" aria-label="關閉">✕</button></div><div id="methodContent"></div></dialog>

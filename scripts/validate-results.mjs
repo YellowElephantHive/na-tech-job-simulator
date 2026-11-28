@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {DEFAULT_CONFIG,VERSION,SWEEPS} from '../dist/engine.js';
 const baseline=JSON.parse(readFileSync('dist/baseline.json','utf8'));
 const presets=JSON.parse(readFileSync('dist/presets.json','utf8'));
@@ -51,3 +52,16 @@ for(let k=0;k<12;k++)for(const key of ['n','wins','referrals','referralProcessed
 for(const s of capped.stats)assert.ok(s.referralSeen<=s.referralProcessed&&s.referralProcessed<=s.referrals);
 for(const [,id,c,r,n,processed,pub] of capped.replay.reviewAudit){assert.equal(c,capped.replay.firms[id].review);assert.ok(processed<=r&&processed<=n&&processed+pub<=c);}
 console.log('Verified capped baseline: shared company capacity, cohort referral counts, 100 seasons and full replay.');
+
+const demo=JSON.parse(readFileSync('dist/demo-baseline.json','utf8'));
+const saved=JSON.parse(readFileSync('docs/benchmarks/mixed-baseline-2026-11-28.json','utf8')).after;
+const {replay,execution,...aggregate}=demo;
+assert.equal(demo.version,VERSION);
+assert.deepEqual(demo.config,saved.config);
+assert.equal(createHash('sha256').update(JSON.stringify(aggregate)).digest('hex'),saved.aggregateSHA256);
+assert.equal(demo.stats.filter(s=>s.n).length,12);
+assert.equal(demo.stats.reduce((n,s)=>n+s.n,0),12000*1000);
+assert.equal(demo.cohorts.required.reduce((n,s)=>n+s.n,0),1200*1000);
+assert.equal(replay.frames.length,27);
+assert.ok(replay.frames.every(f=>f.agents.length===12000));
+console.log('Verified published demo: exact saved 1,000-season mixed baseline, twelve strategies and full 26-week replay.');
