@@ -15,12 +15,13 @@ concurrency:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    # Historical byte-for-byte fixtures were generated on Apple Silicon.
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version-file: '.nvmrc'
           package-manager-cache: false
       - run: npm test
       - run: node scripts/validate-results.mjs
