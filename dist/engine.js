@@ -1,4 +1,4 @@
-export const VERSION = '1.3.0';
+export const VERSION = '1.4.0';
 export const STRATEGIES = [
   {id:0, name:'AI 海投王', en:'Auto-Apply Spammer', short:'海投王', color:'#7c6cf2', energy:[30,40,0,30], apps:120, tagline:'量，就是我的超能力。', desc:'自動投遞與批次改寫履歷。申請量大，也把公開池推向擁塞。', accessory:'antenna', tiers:[.58,.32,.10]},
   {id:1, name:'刷題苦行僧', en:'LeetCode Grinder', short:'刷題僧', color:'#e3a735', energy:[15,75,5,5], apps:25, tagline:'只差一張面試入場券。', desc:'把精力押在演算法與系統設計；面試能力成長快，履歷前端較弱。', accessory:'headband', tiers:[.45,.40,.15]},
@@ -13,7 +13,7 @@ export const STRATEGIES = [
   {id:10, name:'AI 協作精投派', en:'AI-Assisted Applicant', short:'AI 精投', color:'#b9c95f', energy:[25,35,20,20], apps:40, tagline:'讓 AI 幫投遞，面試自己來。', desc:'用 AI 加快整理與履歷包裝，保留面試準備；不使用面試作弊加成。', accessory:'antenna', tiers:[.30,.45,.25]},
   {id:11, name:'人脈建構者', en:'Connected Builder', short:'人脈建構', color:'#d68ab9', energy:[10,25,35,30], apps:15, tagline:'讓作品有機會被看見。', desc:'持續做作品，也投入人脈讓成果進入招募漏斗；刷題成長較慢。', accessory:'coffee', tiers:[.20,.45,.35]},
 ];
-export const DEFAULT_CONFIG = Object.freeze({seasons:1000, seed:2026, weeks:16, timingMode:1, responseWeeks:2, interviewWeeks:3, offerDelayWeeks:1, population:700, scaleOpenings:true, strategyCount:7, mixture:Object.freeze(Array(12).fill(1)), aiPenetration:.8, aiReduction:.2, exploration:.3, detectOA:.15, detectOnsite:.5, visaShare:.2, capacity:12, ghostRate:.06, inflation:.012, sponsorBig:.9, sponsorTier2:.65, sponsorSmall:.18});
+export const DEFAULT_CONFIG = Object.freeze({seasons:1000, seed:2026, weeks:16, timingMode:1, responseWeeks:2, interviewWeeks:3, offerDelayWeeks:1, population:700, scaleOpenings:true, strategyCount:7, mixture:Object.freeze(Array(12).fill(1)), aiPenetration:.8, aiReduction:.2, exploration:.3, detectOA:.15, detectOnsite:.5, visaShare:.2, capacity:12, referralMode:1, referralShare:.25, ghostRate:.06, inflation:.012, sponsorBig:.9, sponsorTier2:.65, sponsorSmall:.18});
 export const LARGE_CONFIG = Object.freeze({...DEFAULT_CONFIG,seasons:100,population:12000,strategyCount:12});
 export function marketSize(config){const factor=config.scaleOpenings===false?1:config.population/700;const tiers=[25,50,75].map(n=>Math.max(1,Math.round(n*factor)));return {tiers,offsets:[0,tiers[0],tiers[0]+tiers[1]],firms:tiers.reduce((a,b)=>a+b,0),baseHC:tiers[0]*3+tiers[1]*2+tiers[2]};}
 export function configuredMix(c){return c.mixture.map((w,k)=>k<c.strategyCount?w:0);}
@@ -31,6 +31,7 @@ export const SWEEPS = {
   detectOnsite:{name:'Onsite AI 偵測率', values:[.1,.24,.38,.52,.66,.8]},
   visa:{name:'簽證需求', values:[false,true]},
   visaShare:{name:'需要贊助者比例', values:[.1,.2,.3,.4,.5]},
+  referralShare:{name:'內推占審閱容量上限', values:[.1,.25,.5]},
 };
 export const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 export function random(seed){let x=seed>>>0;return()=>{x+=0x6D2B79F5;let t=x;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
@@ -40,9 +41,9 @@ export function validateConfig(input={}){
   // Historical configs have a market-wide boolean. Explicit new shares take precedence.
   if(!Object.hasOwn(input,'visaShare')&&Object.hasOwn(input,'visa'))c.visaShare=input.visa?1:0;
   delete c.visa;
-  for(const k of ['visaShare','aiPenetration','aiReduction','exploration','detectOA','detectOnsite','ghostRate','sponsorBig','sponsorTier2','sponsorSmall']) if(!Number.isFinite(c[k])||c[k]<0||c[k]>1)throw Error(`${k} 必須介於 0 與 1`);
+  for(const k of ['visaShare','aiPenetration','aiReduction','exploration','detectOA','detectOnsite','ghostRate','sponsorBig','sponsorTier2','sponsorSmall','referralShare']) if(!Number.isFinite(c[k])||c[k]<0||c[k]>1)throw Error(`${k} 必須介於 0 與 1`);
   for(const [k,a,b] of [['seasons',1,10000],['population',700,12000],['capacity',1,100],['seed',0,4294967295]])if(!Number.isInteger(c[k])||c[k]<a||c[k]>b)throw Error(`${k} 超出範圍`);
-  for(const [k,a,b] of [['weeks',16,26],['timingMode',0,1],['responseWeeks',1,6],['interviewWeeks',2,6],['offerDelayWeeks',1,4]])if(!Number.isInteger(c[k])||c[k]<a||c[k]>b)throw Error(`${k} 超出範圍`);
+  for(const [k,a,b] of [['weeks',16,26],['timingMode',0,1],['referralMode',0,1],['responseWeeks',1,6],['interviewWeeks',2,6],['offerDelayWeeks',1,4]])if(!Number.isInteger(c[k])||c[k]<a||c[k]>b)throw Error(`${k} 超出範圍`);
   if(![7,12].includes(c.strategyCount))throw Error('策略種類必須為 7 或 12');
   if(!Array.isArray(c.mixture)||c.mixture.length!==STRATEGIES.length||c.mixture.some(w=>!Number.isFinite(w)||w<0)||!configuredMix(c).some(w=>w>0))throw Error('策略權重必須非負，且至少一種大於零');
   c.mixture=[...c.mixture];c.scaleOpenings=!!c.scaleOpenings;
@@ -57,9 +58,18 @@ export function countsFromMix(n,input){
   for(let i=0,left=n-counts.reduce((a,b)=>a+b,0);i<left;i++)counts[order[i][1]]++;
   return counts;
 }
-const emptyStats=(weeks=16)=>({n:0,wins:0,applications:0,visaRejected:0,seen:0,ats:0,oa:0,onsite:0,qualified:0,detected:0,burnout:0,reward:0,tierBonus:0,offerWeeks:[],weekly:Array(weeks).fill(0),replyWait:0,applicationTime:0,pendingAtEnd:0});
+const emptyStats=(weeks=16)=>({n:0,wins:0,applications:0,visaRejected:0,seen:0,ats:0,oa:0,onsite:0,qualified:0,detected:0,burnout:0,reward:0,tierBonus:0,offerWeeks:[],weekly:Array(weeks).fill(0),replyWait:0,applicationTime:0,pendingAtEnd:0,referrals:0,referralProcessed:0,referralSeen:0});
 export const COHORTS=['required','unrestricted'];
-const fields=['n','wins','applications','visaRejected','seen','ats','oa','onsite','qualified','detected','burnout','reward','tierBonus','replyWait','applicationTime','pendingAtEnd'];
+const fields=['n','wins','applications','visaRejected','seen','ats','oa','onsite','qualified','detected','burnout','reward','tierBonus','replyWait','applicationTime','pendingAtEnd','referrals','referralProcessed','referralSeen'];
+export const referralLimit=(capacity,share)=>Math.min(capacity,Math.round(capacity*share));
+// Shared processing slots. Samples are uniform, without replacement; an unused
+// referral slot returns to the public pool, never expanding the total budget.
+export function reviewPlan(publicIds,referralIds,capacity,share,r){
+  const cap=referralLimit(capacity,share),refCount=Math.min(cap,referralIds.length);
+  const take=(ids,n)=>{for(let x=0;x<n;x++){const y=x+Math.floor(r()*(ids.length-x));[ids[x],ids[y]]=[ids[y],ids[x]];}return ids.slice(0,n);};
+  const refs=take(referralIds,refCount),pubs=take(publicIds,Math.min(capacity-refCount,publicIds.length));
+  return {refs,pubs,cap};
+}
 export function sponsorshipCounts(counts,share){
   const raw=counts.map(n=>n*share),out=raw.map(Math.floor),target=Math.round(counts.reduce((a,b)=>a+b,0)*share);
   const order=counts.map((_,i)=>i).sort((a,b)=>(raw[b]-out[b])-(raw[a]-out[a])||a-b);
@@ -113,7 +123,7 @@ export function simulateSeason(input={},mix=null,seasonIndex=0,trace=false,rando
   counts.forEach((n,k)=>{const ids=Array.from({length:n},(_,i)=>offset+i);for(let i=n-1;i>0;i--){const j=Math.floor(vr()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]];}for(let i=0;i<sponsored[k];i++)agents[ids[i]].needsSponsor=true;offset+=n;});
   for(const a of agents)agentStats(a).n++;
   const blocked=new Uint8Array(c.population*firmCount), pending=new Uint8Array(c.population*firmCount), stamps=new Uint8Array(c.population*firmCount);
-  let oaQueue=[],onsiteQueue=[],responseQueue=[],decisionQueue=[];const frames=[],weekly=[];
+  let oaQueue=[],onsiteQueue=[],responseQueue=[],decisionQueue=[];const frames=[],weekly=[],reviewAudit=[];
   // Separate stream: delays do not consume score/ability randomness or depend on the horizon.
   const timing=randomFactory(seed^0x4c19b73d),delayed=!!c.timingMode;
   const responseDelay=()=>{const u=timing();return Math.max(1,c.responseWeeks+(u<.2?-1:u<.65?0:u<.9?1:2));};
@@ -187,7 +197,7 @@ export function simulateSeason(input={},mix=null,seasonIndex=0,trace=false,rando
         if(f.remaining<=0||blocked[pos]||pending[pos]||stamps[pos]===w)continue;
         stamps[pos]=w;sent++;agentStats(a).applications++;event.applications++;
         if(a.needsSponsor&&!f.sponsor){agentStats(a).visaRejected++;continue;}
-        if(tokens>0){refs[j].push(a.id);tokens--;}else pubs[j].push(a.id);
+        if(tokens>0){refs[j].push(a.id);tokens--;agentStats(a).referrals++;}else pubs[j].push(a.id);
       }
       const interviews=interviewLoad[a.id];
       a.burnout+=Math.max(0,100+interviews*8+sent*.08-110);
@@ -196,16 +206,23 @@ export function simulateSeason(input={},mix=null,seasonIndex=0,trace=false,rando
       const list=pubs[f.id],ref=refs[f.id],n=list.length;
       event.congestion+=n/f.review;
       const screen=(id,referral)=>{
-        const a=agents[id],p=properties(a,w),s=agentStats(a);s.seen++;event.seen++;
+        const a=agents[id],p=properties(a,w),s=agentStats(a);s.seen++;if(referral)s.referralSeen++;event.seen++;
         const score=.45*a.pedigree+.32*(1-c.aiPenetration)*p.polish+.24*(referral?.85:0)+.35*(f.exploration?p.pow:0)+.1*normal(r);
         if(score>=f.bar){pending[id*firmCount+f.id]=1;
           if(delayed)nextResponses.push({id,j:f.id,applied:w,due:w+responseDelay()});
           else {s.ats++;event.ats++;nextOA.push({id,j:f.id,applied:w});a.phase=Math.max(a.phase,1);}
         }
       };
-      // Sample without replacement: each public application has probability min(1,C/N).
-      for(let x=0,limit=Math.min(f.review,n);x<limit;x++){const y=x+Math.floor(r()*(n-x));[list[x],list[y]]=[list[y],list[x]];screen(list[x],false);}
-      for(const id of ref)if(r()<.85)screen(id,true);
+      if(c.referralMode){
+        const plan=reviewPlan(list,ref,f.review,c.referralShare,r);
+        for(const id of plan.refs){agentStats(agents[id]).referralProcessed++;if(r()<.85)screen(id,true);}
+        for(const id of plan.pubs)screen(id,false);
+        if(trace)reviewAudit.push([w,f.id,f.review,plan.cap,ref.length,plan.refs.length,plan.pubs.length]);
+      }else{
+        // Preserve the original RNG order and unlimited referral path for comparisons.
+        for(let x=0,limit=Math.min(f.review,n);x<limit;x++){const y=x+Math.floor(r()*(n-x));[list[x],list[y]]=[list[y],list[x]];screen(list[x],false);}
+        for(const id of ref){agentStats(agents[id]).referralProcessed++;if(r()<.85)screen(id,true);}
+      }
       if(n>2*f.review)f.bar=Math.min([.35,.31,.27][f.tier]+.16,f.bar+c.inflation);
     }
     event.congestion/=firmCount;
@@ -219,7 +236,7 @@ export function simulateSeason(input={},mix=null,seasonIndex=0,trace=false,rando
   for(const a of agents){const s=agentStats(a);s.burnout+=a.burnout;s.reward+=100*(a.gotOffer?1:0)+(a.gotOffer?[30,15,0][firms[a.firm].tier]:0)-.2*a.burnout-15*(a.offerWeek||c.weeks)/16-80*a.blacklists;}
   const stats=STRATEGIES.map((_,k)=>combineStats(cohorts.required[k],cohorts.unrestricted[k]));
   const hires=stats.reduce((n,s)=>n+s.wins,0);
-  return {seed,stats,totalHC,activeHC,hires,market,fill:totalHC?hires/totalHC:0,weekly,cohorts,...(trace?{frames,agents,firms}: {})};
+  return {seed,stats,totalHC,activeHC,hires,market,fill:totalHC?hires/totalHC:0,weekly,cohorts,...(trace?{frames,agents,firms,...(c.referralMode?{reviewAudit}:{})}: {})};
 }
 
 const emptyAccumulatorStats=(weeks)=>STRATEGIES.map(()=>({...emptyStats(weeks),weekCounts:Array(weeks+1).fill(0),rateSum:0,rateSq:0,rateSamples:0}));
@@ -231,7 +248,7 @@ export function accumulate(acc,season){
   acc.seasons++;acc.fillSum+=season.fill;acc.fillSq+=season.fill**2;acc.totalHC+=season.totalHC;acc.activeHC+=season.activeHC;acc.hires+=season.hires;
   accumulateStats(acc.stats,season.stats);for(const key of COHORTS)accumulateStats(acc.cohorts[key],season.cohorts[key]);
   season.weekly.forEach((w,i)=>{for(const key of Object.keys(acc.weekly[i]))acc.weekly[i][key]+=w[key];});
-  if(season.frames)acc.replay={seed:season.seed,frames:season.frames,agents:season.agents,firms:season.firms,totalHC:season.totalHC,activeHC:season.activeHC};
+  if(season.frames)acc.replay={seed:season.seed,frames:season.frames,agents:season.agents,firms:season.firms,totalHC:season.totalHC,activeHC:season.activeHC,...(season.reviewAudit?{reviewAudit:season.reviewAudit}:{})};
 }
 export function ci(mean,sq,n){if(n<2)return null;return 1.96*Math.sqrt(Math.max(0,(sq-n*mean*mean)/(n-1))/n);}
 function finishStats(stats,missing=0){

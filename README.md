@@ -2,7 +2,11 @@
 
 依系統規格書實作的離散時間多代理人模擬器。保留原始七種策略，另有五種混合打法，支援每季 700–12,000 人與自訂策略比例。所有策略使用相同能力與背景分布；主排行使用選定期限內是否接受 Offer，期限可選 16、20、26 週。需要與不需要簽證贊助的參賽者會在同一市場競爭。
 
-目前介面／套件版本為 **v1.4.0**，模型版本為 **v1.3.0**。版本與驗證紀錄見 [CHANGELOG.md](CHANGELOG.md)，後續開發遵循 [Git 追溯規則](AGENTS.md)。舊本機 Metal 基準標記為 `v1.2.0-local-metal`。
+目前介面／套件版本為 **v1.5.0**，模型版本為 **v1.4.0**。版本與驗證紀錄見 [CHANGELOG.md](CHANGELOG.md)，後續開發遵循 [Git 追溯規則](AGENTS.md)。舊本機 Metal 基準標記為 `v1.2.0-local-metal`。
+
+## 公司端內推上限
+
+預設內推與公開投遞共用公司的每週審閱容量，內推最多使用 25%；不足時交回公開池，超額時隨機抽樣。審閱基準 15 下，大／中／小公司每週內推最多處理 6／4／3 件。這是可調的模型設定；介面保留舊版無上限對照，敏感度分析可比較 10／25／50%。排行榜上方與策略漏斗顯示內推超額件數及比例。[規則、來源與實驗設定](docs/referral-capacity-model.md)
 
 ## 招募等待與半年期限
 
@@ -98,12 +102,12 @@ node scripts/generate-mixed-baseline.mjs metal  # 新版大型基準，多核心
 node scripts/generate-large-baseline.mjs       # 同一大型基準，單核心 CPU
 node scripts/generate-baseline.mjs             # 新版 700 人混合簽證基準
 node scripts/generate-presets.mjs              # 28 組生態／掃描情境（另有混合基準）
-node scripts/run-scenario.mjs                  # 目前使用者參數：26 週 × 1,000 季；需本機服務
+node scripts/referral-comparison.mjs boundary # 目前內推上限情境：26 週 × 1,000 季；需本機服務
 ```
 
-大型市場預覽為模型 v1.3.0 的 12,000 人 × 12 策略 × 100 季，16 週且含招募等待，含 2,400 位需贊助者與 9,600 位不需贊助者，以及完整首季回放。生態與敏感度由目前設定執行，不預載舊模型結果。
+大型市場預覽為模型 v1.4.0 的 12,000 人 × 12 策略 × 100 季，16 週且含招募等待，含 2,400 位需贊助者與 9,600 位不需贊助者，以及完整首季回放。生態與敏感度由目前設定執行，不預載舊模型結果。
 
-歷史檔原樣保留：模型 v1.0.0 的 700 人、26 組 × 1,000 季，以及 v1.1.0 大型市場、v1.2.0 混合簽證基準。按「載入原始 700 人基準」可看歷史結果，介面標示模型版本；重跑時改用目前模型。新版大型基準寫入 `timed-baseline.json`。矩陣重建使用四個 Node workers；中間結果存放 `outputs/presets/`，相同模型版本及參數可接續。本機快取包含引擎來源指紋；前後端模型版本不同時拒絕執行並提示重新啟動。
+歷史檔原樣保留：模型 v1.0.0 的 700 人、26 組 × 1,000 季，以及 v1.1.0 大型市場、v1.2.0 混合簽證基準。按「載入原始 700 人基準」可看歷史結果，介面標示模型版本；重跑時改用目前模型。新版大型基準寫入 `capped-baseline.json`；`timed-baseline.json` 保留為 v1.3.0 歷史結果。矩陣重建使用四個 Node workers；中間結果存放 `outputs/presets/`，相同模型版本及參數可接續。本機快取包含引擎來源指紋；前後端模型版本不同時拒絕執行並提示重新啟動。
 
 測試涵蓋確定性、HC／人數守恆、流水線時間、簽證硬過濾、幽靈職缺、初階縮減、作弊封鎖、候補遞補、策略比例和統計區間，以及 12,000 人完整回放、職缺縮放、新策略精力守恆與原始首季相容性。
 
@@ -119,7 +123,8 @@ node scripts/run-scenario.mjs                  # 目前使用者參數：26 週 
 - `Start Local.command`：macOS 雙擊啟動入口。
 - `dist/app.js` / `dist/result-data.js`：控制面板、分組結果、CSV/JSON 與角色回放。
 - `dist/visuals.js`：人物 SVG、圖表與核對後的文獻說明。
-- `dist/timed-baseline.json`：目前預設、含招募等待的混合簽證大型市場結果。
+- `dist/capped-baseline.json`：目前預設、含內推容量及招募等待的大型市場結果。
+- `dist/timed-baseline.json`：歷史模型 v1.3.0 招募等待結果。
 - `dist/mixed-visa-baseline.json`：歷史模型 v1.2.0 混合簽證結果。
 - `dist/baseline.json` / `dist/presets.json`：歷史模型 v1.0.0 參考結果。
 - `dist/large-baseline.json`：歷史模型 v1.1.0 大型市場結果。

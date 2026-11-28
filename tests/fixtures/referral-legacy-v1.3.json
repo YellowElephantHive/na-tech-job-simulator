@@ -1,0 +1,88 @@
+{
+  "modelVersion": "1.3.0",
+  "commit": "0603771",
+  "cases": [
+    {
+      "config": {
+        "seasons": 1000,
+        "seed": 2026,
+        "weeks": 26,
+        "timingMode": 1,
+        "responseWeeks": 2,
+        "interviewWeeks": 3,
+        "offerDelayWeeks": 3,
+        "population": 12000,
+        "scaleOpenings": true,
+        "strategyCount": 12,
+        "mixture": [
+          20,
+          7.9,
+          7.9,
+          7.9,
+          7.9,
+          1,
+          7.9,
+          7.9,
+          7.9,
+          7.9,
+          7.9,
+          7.9
+        ],
+        "aiPenetration": 1,
+        "aiReduction": 0.5,
+        "exploration": 0.45,
+        "detectOA": 0.8,
+        "detectOnsite": 0.8,
+        "visaShare": 0.1,
+        "capacity": 15,
+        "ghostRate": 0.1,
+        "inflation": 0.03,
+        "sponsorBig": 0.3,
+        "sponsorTier2": 0.06,
+        "sponsorSmall": 0.06
+      },
+      "digest": "374be6ddcde5c5062bb2c28227b259780c88ecc606bf2678bc04f44dde9a19bd"
+    },
+    {
+      "config": {
+        "seasons": 1000,
+        "seed": 2026,
+        "weeks": 26,
+        "timingMode": 1,
+        "responseWeeks": 2,
+        "interviewWeeks": 3,
+        "offerDelayWeeks": 3,
+        "population": 12000,
+        "scaleOpenings": true,
+        "strategyCount": 12,
+        "mixture": [
+          200,
+          0,
+          0,
+          0,
+          0,
+          10,
+          0,
+          0,
+          0,
+          790,
+          0,
+          0
+        ],
+        "aiPenetration": 1,
+        "aiReduction": 0.5,
+        "exploration": 0.45,
+        "detectOA": 0.8,
+        "detectOnsite": 0.8,
+        "visaShare": 0.1,
+        "capacity": 15,
+        "ghostRate": 0.1,
+        "inflation": 0.03,
+        "sponsorBig": 0.3,
+        "sponsorTier2": 0.06,
+        "sponsorSmall": 0.06
+      },
+      "digest": "ee48da9ce46cc456a4789f749aeb5618ad6c74a95608c368b39dcbb23c916876"
+    }
+  ]
+}

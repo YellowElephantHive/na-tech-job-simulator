@@ -2,7 +2,7 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {VERSION,STRATEGIES} from '../dist/engine.js';
 const input=process.argv[2]||'docs/scenarios/user-market-2026-11-26.json';
-const request=JSON.parse(await readFile(input,'utf8'));request.modelVersion=VERSION;
+const request=JSON.parse(await readFile(input,'utf8'));if(request.modelVersion&&request.modelVersion!==VERSION)throw Error('Historical model version: use its Git revision or explicitly prepare a current-model scenario.');request.modelVersion=VERSION;
 const response=await fetch('http://127.0.0.1:4180/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(request)});
 if(!response.ok)throw Error(await response.text());
 const decoder=new TextDecoder();let pending='',last=-1,completed=false;

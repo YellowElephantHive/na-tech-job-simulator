@@ -1,0 +1,145 @@
+{
+  "version": "1.4.0",
+  "config": {
+    "seasons": 1000,
+    "seed": 202611281,
+    "weeks": 26,
+    "timingMode": 1,
+    "responseWeeks": 2,
+    "interviewWeeks": 3,
+    "offerDelayWeeks": 3,
+    "population": 12000,
+    "scaleOpenings": true,
+    "strategyCount": 12,
+    "mixture": [
+      200,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      700,
+      10,
+      10
+    ],
+    "aiPenetration": 1,
+    "aiReduction": 0.5,
+    "exploration": 0.45,
+    "detectOA": 0.8,
+    "detectOnsite": 0.8,
+    "visaShare": 0.1,
+    "capacity": 15,
+    "referralMode": 1,
+    "referralShare": 0.25,
+    "ghostRate": 0.1,
+    "inflation": 0.03,
+    "sponsorBig": 0.3,
+    "sponsorTier2": 0.06,
+    "sponsorSmall": 0.06
+  },
+  "policies": [
+    {
+      "label": "舊版無上限",
+      "seasons": 1000,
+      "hybrid": {
+        "id": 9,
+        "name": "內推刷題派",
+        "n": 840000,
+        "wins": 99313,
+        "winRate": 0.11822976190476191,
+        "ci": 0.000729452262121225,
+        "medianWeek": 9
+      },
+      "challenger": {
+        "id": 7,
+        "name": "均衡經營者",
+        "n": 12000,
+        "wins": 926,
+        "winRate": 0.07716666666666666,
+        "ci": 0.004843606979619397,
+        "medianWeek": 9
+      }
+    },
+    {
+      "label": "10%",
+      "seasons": 300,
+      "hybrid": {
+        "id": 9,
+        "name": "內推刷題派",
+        "n": 252000,
+        "wins": 16080,
+        "winRate": 0.06380952380952382,
+        "ci": 0.0009860792490443465,
+        "referrals": 15839180,
+        "referralProcessed": 551318,
+        "medianWeek": 14
+      },
+      "challenger": {
+        "id": 8,
+        "name": "作品刷題派",
+        "n": 3600,
+        "wins": 179,
+        "winRate": 0.04972222222222222,
+        "ci": 0.007481429146354781,
+        "referrals": 76610,
+        "referralProcessed": 2936,
+        "medianWeek": 17
+      }
+    },
+    {
+      "label": "25%",
+      "seasons": 1000,
+      "hybrid": {
+        "id": 9,
+        "name": "內推刷題派",
+        "n": 840000,
+        "wins": 87518,
+        "winRate": 0.10418809523809523,
+        "ci": 0.000683445519571801,
+        "referrals": 43294544,
+        "referralProcessed": 4149200,
+        "medianWeek": 12
+      },
+      "challenger": {
+        "id": 7,
+        "name": "均衡經營者",
+        "n": 12000,
+        "wins": 758,
+        "winRate": 0.06316666666666666,
+        "ci": 0.004377071730587996,
+        "referrals": 585063,
+        "referralProcessed": 59956,
+        "medianWeek": 11
+      }
+    },
+    {
+      "label": "50%",
+      "seasons": 300,
+      "hybrid": {
+        "id": 9,
+        "name": "內推刷題派",
+        "n": 252000,
+        "wins": 30948,
+        "winRate": 0.12280952380952381,
+        "ci": 0.001247650922921981,
+        "referrals": 10542392,
+        "referralProcessed": 2073555,
+        "medianWeek": 11
+      },
+      "challenger": {
+        "id": 6,
+        "name": "低擁塞保守派",
+        "n": 3600,
+        "wins": 276,
+        "winRate": 0.07666666666666666,
+        "ci": 0.009478499469130142,
+        "referrals": 56585,
+        "referralProcessed": 23342,
+        "medianWeek": 9
+      }
+    }
+  ]
+}

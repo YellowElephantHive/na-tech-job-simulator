@@ -35,8 +35,19 @@ assert.ok(mixed.replay.frames.every(f=>f.agents.length===12000));
 console.log('Verified mixed-visa baseline: 2,400 sponsored + 9,600 unrestricted participants × 100 seasons.');
 
 const timed=JSON.parse(readFileSync('dist/timed-baseline.json','utf8'));
-assert.equal(timed.version,VERSION);assert.equal(timed.config.timingMode,1);
+assert.equal(timed.version,'1.3.0');assert.equal(timed.config.timingMode,1);
 assert.equal(timed.replay.frames.length,timed.config.weeks+1);
 assert.ok(timed.stats.every(s=>s.weekly.length===timed.config.weeks));
 assert.ok(timed.hires<=timed.activeHC);assert.equal(timed.weekly.at(-1).hires+timed.weekly.slice(0,-1).reduce((n,w)=>n+w.hires,0),timed.avgHires);
 console.log('Verified timed baseline and historical model snapshots.');
+
+const capped=JSON.parse(readFileSync('dist/capped-baseline.json','utf8'));
+assert.equal(capped.version,VERSION);assert.equal(capped.config.referralMode,1);assert.equal(capped.config.referralShare,.25);
+assert.equal(capped.config.population,12000);assert.equal(capped.seasons,100);
+assert.equal(capped.stats.reduce((n,s)=>n+s.n,0),1200000);
+assert.equal(capped.stats.reduce((n,s)=>n+s.wins,0),capped.hires);assert.ok(capped.hires<=capped.activeHC);
+assert.equal(capped.replay.frames.length,capped.config.weeks+1);assert.ok(capped.replay.frames.every(f=>f.agents.length===12000));
+for(let k=0;k<12;k++)for(const key of ['n','wins','referrals','referralProcessed','referralSeen'])assert.equal(capped.stats[k][key],capped.cohorts.required[k][key]+capped.cohorts.unrestricted[k][key]);
+for(const s of capped.stats)assert.ok(s.referralSeen<=s.referralProcessed&&s.referralProcessed<=s.referrals);
+for(const [,id,c,r,n,processed,pub] of capped.replay.reviewAudit){assert.equal(c,capped.replay.firms[id].review);assert.ok(processed<=r&&processed<=n&&processed+pub<=c);}
+console.log('Verified capped baseline: shared company capacity, cohort referral counts, 100 seasons and full replay.');

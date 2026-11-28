@@ -23,8 +23,8 @@ test('每種策略按比例分組，整數尾數加總與總人口精確',()=>{
 test('0%／100% 與 v1.1 的四組完整招募季完全相容',()=>{
   const fixture=JSON.parse(readFileSync(new URL('./fixtures/visa-endpoints-v1.1.json',import.meta.url)));
   for(const {config,digest} of fixture.cases){
-    const {cohorts,...season}=simulateSeason({...config,timingMode:0},null,0,true);
-    season.stats=season.stats.map(({replyWait,applicationTime,pendingAtEnd,...s})=>s);
+    const {cohorts,...season}=simulateSeason({...config,timingMode:0,referralMode:0},null,0,true);
+    season.stats=season.stats.map(({replyWait,applicationTime,pendingAtEnd,referrals,referralProcessed,referralSeen,...s})=>s);
     season.agents=season.agents.map(({needsSponsor,...a})=>a);
     assert.equal(createHash('sha256').update(JSON.stringify(season)).digest('hex'),digest);
   }
