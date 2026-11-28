@@ -65,8 +65,12 @@
       <section id="resultPending" class="panel result-pending" role="status" hidden><p class="eyebrow">UPDATING THE MARKET</p><h2 id="pendingTitle"></h2><p id="pendingStatus"></p><p>完成後，排行榜、圖表與人物回放會一起更新。</p></section>
       <section id="mixedView" class="view">
         <p id="referralMarketSummary" class="visa-rejection" hidden></p>
+        <details id="referralEvolution" class="panel referral-comparison evolution-panel" open hidden>
+          <summary>25% 內推上限下，策略比例如何演化？</summary>
+          <div id="referralEvolutionContent"></div>
+        </details>
         <details id="referralComparison" class="panel referral-comparison" open hidden>
-          <summary>本次實驗：限制內推後，hybrid 還領先嗎？</summary>
+          <summary>容量對照：限制內推後，hybrid 還領先嗎？</summary>
           <div id="referralComparisonContent"></div>
         </details>
         <div id="decision" class="decision"></div>
@@ -78,7 +82,7 @@
       <section id="replayView" class="view" hidden><section class="panel arena-panel"><div class="panel-head"><div><p class="eyebrow" id="replayEyebrow">ONE SEASON, MANY STORIES</p><h2>招募季現場</h2></div><span id="replaySeed" class="subtle-tag"></span></div><p class="arena-intro">每個小人都是一名參賽者。大型市場可捲動查看全部角色，或篩選單一策略。</p><div class="replay-toolbar"><button id="playReplay" class="small-primary">▶ 播放</button><label for="weekSlider" id="weekLabel">第 0 / 16 週</label><input type="range" id="weekSlider" min="0" max="16" value="0"><select id="playSpeed" aria-label="播放速度"><option value="1300">1×</option><option value="650">2×</option><option value="300">4×</option></select></div><div class="replay-filter"><label for="replayFilter">顯示角色</label><select id="replayFilter"><option value="all">全部參賽者</option></select><span id="replayVisibleCount"></span></div><div class="arena-wrap"><canvas id="arena" width="1100" height="500" aria-label="參賽者的招募階段分布；詳細數字見下方每週摘要"></canvas></div><div id="weekSummary" class="week-summary" aria-live="polite"></div><div id="participantDetail" class="participant-detail">點選任一小人查看個人資料；也可用編號尋找。<label for="participantId">參賽者編號</label><input id="participantId" type="number" min="1" max="12000" value="1"><button id="findParticipant" class="quiet">查看</button><div id="participantInfo"></div></div><div id="arenaLegend" class="legend"></div></section><p class="under-note">這是混合錦標賽第一季的完整回放；排行榜則統計所有完成的招募季。畫面位置代表本週最遠進度。</p></section>
       <section id="ecologyView" class="view" hidden><div class="experiment-intro"><div><p class="eyebrow">MONOCULTURE & INVASION</p><h2>當所有人都這樣做，市場會怎樣？</h2><p>三場全員純種賽，加上兩場 90 / 10 比例入侵。人數沿用左側設定，比例依各情境固定。</p></div><span class="experiment-count">5 個情境</span></div><div id="ecologyContent"></div></section>
       <section id="sweepView" class="view" hidden><div class="experiment-intro"><div><p class="eyebrow">TEST THE RANKING</p><h2>換一種市場，策略還站得住嗎？</h2><p>固定其他條件，只改一個參數，看各種策略如何交叉、反轉。</p></div></div><div class="sweep-selector"><label for="sweepKey">掃描變數</label><select id="sweepKey"><option value="aiReduction">AI 初階職缺縮減 · 0–50%</option><option value="exploration">探索型 ATS 比例 · 0–60%</option><option value="detectOnsite">Onsite AI 偵測率 · 10–80%</option><option value="visaShare">需要贊助者比例 · 10–50%</option><option value="referralShare">內推占容量上限 · 10／25／50%</option></select><span>每個點都重新跑完整招募季</span></div><div id="sweepContent"></div></section>
-      <footer><span>NA—TECH LAB <b>v1.5 local</b></span><p>模型規則來自規格書，實驗在你的電腦上運算。</p><button id="methodFooter" class="text-button">查看模型與文獻</button></footer>
+      <footer><span>NA—TECH LAB <b>v1.5.1 local</b></span><p>模型規則來自規格書，實驗在你的電腦上運算。</p><button id="methodFooter" class="text-button">查看模型與文獻</button></footer>
     </main>
   </div>
   <dialog id="methodDialog"><div class="dialog-head"><div><p class="eyebrow">THE RULES BEHIND THE GAME</p><h2>模型、規則與文獻</h2></div><button id="closeMethod" class="quiet" aria-label="關閉">✕</button></div><div id="methodContent"></div></dialog>

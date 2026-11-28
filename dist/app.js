@@ -88,8 +88,19 @@ function renderReferralComparison(r){
   $('#referralComparison').hidden=!matches;if(!matches)return;
   $('#referralComparisonContent').innerHTML=`<p>固定海投 20%、作弊 1%、內推刷題 70%，其他九種策略各 1%。下表使用相同市場參數，觀察需贊助者；與下方目前比例的結果分開比較。</p><div class="comparison-table-wrap"><table><thead><tr><th>內推上限</th><th>內推＋刷題</th><th>最佳其他策略</th><th>招募季</th></tr></thead><tbody>${study.policies.map(p=>`<tr><th>${p.label}</th><td>${pct(p.hybrid.winRate,2)} <small>±${(p.hybrid.ci*100).toFixed(2)} pp</small></td><td>${STRATEGIES[p.challenger.id].name} ${pct(p.challenger.winRate,2)} <small>±${(p.challenger.ci*100).toFixed(2)} pp</small></td><td>${fmt(p.seasons)}</td></tr>`).join('')}</tbody></table></div><p class="panel-note">± 為 95% 模擬區間。舊版內推不占公開池容量；新版兩者共用公司總容量。這是固定組成的回歸測試，沒有重估長期均衡比例。</p>`;
 }
+function renderReferralEvolution(r){
+  const study=state.evolutionStudy,omit=new Set(['mixture','seasons','seed']);
+  const matches=study&&study.version===r.version&&state.cohort==='required'&&Object.keys(study.config).filter(k=>!omit.has(k)).every(k=>JSON.stringify(study.config[k])===JSON.stringify(r.config[k]));
+  $('#referralEvolution').hidden=!matches;if(!matches)return;
+  const unchanged=study.candidate.every((v,k)=>v===study.previous[k]),free=STRATEGIES.filter(s=>![0,5].includes(s.id));
+  const series=free.map(s=>({name:s.name,color:s.color,values:study.rounds.map(r=>r.shares[s.id]/100)}));
+  const labels=study.rounds.map(r=>String(r.round));
+  const candidate=STRATEGIES.filter(s=>study.candidate[s.id]>0).map(s=>`${s.short} ${study.candidate[s.id]}%`).join('、');
+  $('#referralEvolutionContent').innerHTML=`<p class="evolution-outcome">${unchanged?'終點比例與無上限時相同':'加入上限後，候選終點比例改變'}：${candidate}。</p><p>十種可移動策略各從 7.9% 開始，依需贊助者勝率移動；海投固定 20%、作弊固定 1%。完成 ${study.rounds.length} 輪、${fmt(study.learningSeasons)} 個學習招募季。</p><div class="evolution-chart">${lineChart(series,labels,{height:260,yLabel:'可移動策略的全市場人口占比',maxY:.8})}</div><div class="legend">${legend(free.map(s=>s.id))}</div><p class="panel-note">橫軸為策略更新輪次，不是求職週數。曲線呈現每輪開始的比例；學習期間各保留 ${study.floor}% 探索人口，候選終點移除探索保底。下方為最後八輪平均與另行驗證的候選比例。</p><details class="evolution-breakdown"><summary>查看十二種策略的起點與終點比例</summary><div class="comparison-table-wrap"><table><thead><tr><th>策略</th><th>開始</th><th>學習末段平均</th><th>候選終點</th><th>無上限時終點</th></tr></thead><tbody>${STRATEGIES.map(s=>`<tr><th style="color:${s.color}">${s.name}</th><td>${study.rounds[0].shares[s.id].toFixed(1)}%</td><td>${study.status.mean[s.id].toFixed(2)}%</td><td>${study.candidate[s.id].toFixed(1)}%</td><td>${study.previous[s.id].toFixed(1)}%</td></tr>`).join('')}</tbody></table></div></details><p class="panel-note">候選與其他策略回歸測試合計 ${fmt(study.validationSeasons)} 季；完全相同的模型、參數與 seed 沿用已驗證結果。本次新增計算 ${fmt(study.newSeasons)} 季。曲線是本次保存的演化實驗；左側執行按鈕仍會模擬目前比例的混合賽。</p>`;
+}
 function renderMixed(){
   const r=state.mixed;if(!r)return;
+  renderReferralEvolution(r);
   renderReferralComparison(r);
   const refs=r.stats.reduce((n,s)=>n+(s.referrals||0),0),processed=r.stats.reduce((n,s)=>n+(s.referralProcessed||0),0);
   $('#referralMarketSummary').hidden=r.stats[0].referrals==null;
@@ -256,3 +267,4 @@ async function init(){await initLocalCompute();try{let response=state.local?awai
 }
 init();
 fetch('./referral-study.json').then(r=>r.ok?r.json():null).then(study=>{state.referralStudy=study;if(state.mixed)renderReferralComparison(state.mixed);}).catch(()=>{});
+fetch('./referral-evolution.json').then(r=>r.ok?r.json():null).then(study=>{state.evolutionStudy=study;if(state.mixed)renderReferralEvolution(state.mixed);}).catch(()=>{});
