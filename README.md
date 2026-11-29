@@ -117,13 +117,13 @@ node scripts/run-scenario.mjs docs/scenarios/mixed-baseline-2026-11-28.json
 
 **[直接開啟線上模擬器](https://YellowElephantHive.github.io/na-tech-job-simulator/)** · [GitHub 原始碼](https://github.com/YellowElephantHive/na-tech-job-simulator)
 
-目前介面／套件版本為 **v1.6.0**，模型版本為 **v1.4.0**。版本與驗證紀錄見 [CHANGELOG.md](CHANGELOG.md)，後續開發遵循 [Git 追溯規則](AGENTS.md)。舊本機 Metal 基準標記為 `v1.2.0-local-metal`。
+目前介面／套件版本為 **v1.7.0**，模型版本為 **v1.4.0**。版本與驗證紀錄見 [CHANGELOG.md](CHANGELOG.md)，後續開發遵循 [Git 追溯規則](AGENTS.md)。舊本機 Metal 基準標記為 `v1.2.0-local-metal`。
 
 網站右上角可切換繁體中文／English，瀏覽器會記住語言。切換只更新顯示文字，保留參數、觀察族群、選定策略、結果與回放週次，運算中也不會重啟實驗。匯出 JSON 欄位與既有 CSV 格式維持一致。OA 邀請率顯示三位小數，讓 0.025% 這類低轉換率仍看得見。
 
 ## 線上遊玩與部署
 
-GitHub Pages 版直接在瀏覽器的 Web Worker 中運算，無須登入或安裝。打開即載入十二策略混合基準：12,000 人、26 週、1,000 季、需贊助 10%、內推上限 25%，包含完整人物回放。策略比例為 20／15／10／10／3／1／10／10／5／10／4／2%。[設定與結果](docs/mixed-baseline-2026-11-28.md)
+GitHub Pages 版直接在瀏覽器的多個 CPU Web Workers 中運算，無須登入或安裝。預設最多 4 個並行招募季；左側可調整，依裝置提供 1–8 個 workers，並盡量保留一個邏輯核心給介面。算力來自使用者的裝置。打開即載入十二策略混合基準：12,000 人、26 週、1,000 季、需贊助 10%、內推上限 25%，包含完整人物回放。策略比例為 20／15／10／10／3／1／10／10／5／10／4／2%。[設定與結果](docs/mixed-baseline-2026-11-28.md)
 
 調整參數後可重新執行，建議先選 10／100 季試跑。網站為純靜態頁面；大量實驗可下載專案，使用下方的本機多核心 CPU／Metal 版本。兩版共用相同模型。線上版重整會回到展示基準，個人結果可用頁面上的 JSON／CSV 匯出保存。
 
@@ -188,7 +188,7 @@ M3 Pro（14 核 GPU、18 GB 記憶體）實測：12,000 人、12 策略、20 季
 
 加速主要來自獨立招募季並行；在四個 worker 下，Metal 再減少約 12% 時間。小市場的 GPU 啟動成本可能抵銷收益，可直接切回純 CPU 比較。
 
-## 瀏覽器單核心版
+## 瀏覽器多核心 CPU 預覽
 
 需要 Node.js 20+ 與 Python 3，不需要安裝 npm 套件。
 
@@ -196,7 +196,7 @@ M3 Pro（14 核 GPU、18 GB 記憶體）實測：12,000 人、12 策略、20 季
 npm run preview
 ```
 
-瀏覽 `http://localhost:4173`。必須透過 HTTP 開啟，以載入 ES modules、Web Worker 與結果 JSON。
+瀏覽 `http://localhost:4173`，並保持終端機執行；關閉服務後，此本機網址便無法連線。必須透過 HTTP 開啟，以載入 ES modules、Web Workers 與結果 JSON。選 1 個 worker 可作為單核心對照。
 
 ## 玩法
 
@@ -242,10 +242,14 @@ node scripts/referral-comparison.mjs boundary # 目前內推上限情境：26 �
 
 混合簽證測試另涵蓋 0%／100% 與 v1.1.0 完整季指紋相同、分組整數人數、兩群共用 HC、公司全支援時身分不影響路徑、分組漏斗守恆、按季計算的 CI、空族群、歷史資料轉換與 CSV 匯出。
 
+瀏覽器並行版另以原本單 worker 為對照，在 Safari 與 Chromium 各比較 7 組設定 × 1／2／4 workers，共 **42 組完整模型輸出逐位一致**（各自在同一瀏覽器內比較）。涵蓋兩群漏斗、Offer／OA 邀請率、信賴區間、逐週結果及全部人物回放；另測試亂序完成、取消重跑與載入失敗。完整參數、SHA-256 與重現方式見 [瀏覽器並行驗證](docs/browser-workers.md)。
+
 ## 檔案
 
 - `dist/engine.js`：可在瀏覽器與 Node 執行的純模擬引擎。
-- `dist/worker.js`：瀏覽器批次實驗與進度訊息。
+- `dist/browser-runner.js` / `dist/browser-season-worker.js`：瀏覽器 CPU worker pool、逐季排程與固定順序彙總。
+- `dist/worker.js`：保留原本單 worker，作為數值對照。
+- `tests/browser/verify.html`：實際瀏覽器的完整結果比對工具。
 - `dist/experiments.js`：本機與瀏覽器共用的實驗情境。
 - `local/server.mjs` / `local/runner.mjs`：本機服務、多核心排程與結果快取。
 - `local/metal-random.mm`：原生 Metal 計算與 Node.js 介面。

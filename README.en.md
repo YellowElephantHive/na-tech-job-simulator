@@ -115,11 +115,11 @@ Weekly application counts are caps: at most one per firm per week, skipping pend
 
 A discrete-time, agent-based simulator following the system specification. Seven original strategies and five hybrids compete with identical ability and background distributions. Choose 700–12,000 participants, custom weights, and 16, 20 or 26 weeks. People needing and not needing sponsorship compete in the same market.
 
-UI/package **v1.6.0**; model **v1.4.0**. [Changelog](CHANGELOG.md) and [Git tracking rules](AGENTS.md) are maintained in Chinese. The historical local Metal milestone is tagged `v1.2.0-local-metal`.
+UI/package **v1.7.0**; model **v1.4.0**. [Changelog](CHANGELOG.md) and [Git tracking rules](AGENTS.md) are maintained in Chinese. The historical local Metal milestone is tagged `v1.2.0-local-metal`.
 
 ## Play online
 
-GitHub Pages runs the simulation in a browser Web Worker, with no login or installation. The saved 1,000-season demo includes the full first-season replay. Start with 10 or 100 seasons when changing settings; large experiments are faster with local multicore/Metal execution. Both use the same model.
+GitHub Pages runs the simulation in multiple CPU Web Workers, with no login or installation. It defaults to up to four concurrent seasons; the sidebar offers 1–8 workers depending on the device, leaving one reported logical CPU available where possible. Computation runs on the visitor’s device. The saved 1,000-season demo includes the full first-season replay. Start with 10 or 100 seasons when changing settings; large experiments are faster with local multicore/Metal execution. Both use the same model.
 
 Language choice is remembered in this browser. Switching does not restart a run or change settings, results, selected cohort or strategy. Reloading the hosted site restores the demo; export JSON/CSV to save personal results. Exported model fields and the existing CSV schema stay stable across interface languages.
 
@@ -164,7 +164,7 @@ For a browser-only local preview, with Node.js and Python 3:
 npm run preview
 ```
 
-Open <http://localhost:4173>. HTTP is required to load ES modules, the worker and JSON files.
+Open <http://localhost:4173> and keep the terminal running; this local address stops working when the server stops. HTTP is required to load ES modules, workers and JSON files. Select one worker for a serial comparison.
 
 ## Experiments and controls
 
@@ -191,6 +191,10 @@ Open <http://localhost:4173>. HTTP is required to load ES modules, the worker an
 
 The in-app **Rules & sources** dialog provides formulas, coefficients, mechanics and research links in both languages. Historical evolution and fixed-mixture cap comparisons stay separate from the current tournament. [Evolution report](docs/referral-evolution-2026-11-28.md)
 
+## Browser numerical verification
+
+The unchanged serial worker is the reference. Safari and Chromium each passed seven configurations × 1/2/4 workers: **42 exact full-output comparisons within the same browser**. These include both cohorts, funnels, OA invitation and Offer rates, confidence intervals, weekly series and every participant in the first-season replay. Tests also cover out-of-order completion, cancellation/restart and worker loading failures. [Parameters, SHA-256 reports and reproduction](docs/browser-workers.md#english)
+
 ## Reproduction and files
 
 ```sh
@@ -204,7 +208,9 @@ The last command requires the local server. Tests cover determinism, headcount/p
 - `dist/engine.js`: shared simulation engine, model v1.4.0.
 - `dist/app.js`, `dist/visuals.js`, `dist/result-data.js`: controls, charts, replay, cohorts and exports.
 - `dist/i18n.js`, `dist/locale-en.js`, `dist/methodology-en.js`: bilingual display and English methodology.
-- `dist/worker.js`, `dist/experiments.js`: browser compute and shared experiment plans.
+- `dist/browser-runner.js`, `dist/browser-season-worker.js`: browser CPU pool with ordered season aggregation.
+- `dist/worker.js`: unchanged serial reference; `dist/experiments.js`: shared experiment plans.
+- `tests/browser/verify.html`: verification using real browser Workers.
 - `local/`: HTTP service, multicore runner and native Metal generator.
 - `dist/demo-baseline.json`: 12-strategy, 1,000-season, 26-week demo with full first-season replay.
 - `dist/capped-baseline.json`: separate equal-share, 100-season, 16-week baseline.

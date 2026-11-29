@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Browser worker equivalence check</title>
+<style>body{font:16px system-ui;background:#141b1e;color:#edf2eb;margin:2rem;max-width:1000px}button{font:inherit;padding:1rem}pre{white-space:pre-wrap;overflow-wrap:anywhere}li{margin:1rem 0}.pass{color:#c3ef88}.fail{color:#ff9e9e}</style>
+<h1>Browser worker equivalence check</h1>
+<p>Runs the unchanged serial worker and the new 1 / 2 / 4 worker pool in this browser. Compares every model output, including both cohorts, uncertainty intervals and participant replay. Only execution metadata is excluded. No cached results.</p>
+<button id="run">Run browser verification</button> <button id="download" disabled>Download report</button>
+<p id="status">Ready</p><ol id="checks"></ol><pre id="report"></pre>
+<script type="module" src="./verify.js"></script></html>

@@ -19,6 +19,9 @@ test('English covers static UI, strategy descriptions and accessibility labels',
 });
 test('dynamic translation preserves numeric evidence and Chinese source strings',()=>{
   const strings=[
+    '運算中 · 敏感度分析',
+    '敏感度分析 · AI 初階 HC 縮減 0% · 共 6 個情境 · 已完成 9.6% · 575 / 6,000 季 · 約剩 200 秒',
+    '瀏覽器 CPU · 4 並行',
     '12 種固定打法，12,000 人。改變市場組成，看看誰能把機會變成 Offer。',
     '大／中／小公司每週共 23／15／11 個處理名額，其中內推最多 6／4／3 份。25% 為模型起點，可用 10／25／50% 比較。',
     '回覆 1–4 週；面試流程 2–4 週；決策 3–4 週。各申請獨立抽樣。',

@@ -1,0 +1,217 @@
+{
+  "createdAt": "2026-11-29T02:58:26.721Z",
+  "modelVersion": "1.4.0",
+  "node": "v26.13.1",
+  "platform": "darwin",
+  "arch": "arm64",
+  "config": {
+    "seasons": 10,
+    "seed": 2026,
+    "weeks": 26,
+    "timingMode": 1,
+    "responseWeeks": 2,
+    "interviewWeeks": 3,
+    "offerDelayWeeks": 3,
+    "population": 700,
+    "scaleOpenings": true,
+    "strategyCount": 12,
+    "mixture": [
+      20,
+      15,
+      10,
+      10,
+      3,
+      1,
+      10,
+      10,
+      5,
+      10,
+      4,
+      2
+    ],
+    "aiPenetration": 1,
+    "aiReduction": 0.5,
+    "exploration": 0.45,
+    "detectOA": 0.8,
+    "detectOnsite": 0.8,
+    "visaShare": 0.1,
+    "capacity": 15,
+    "referralMode": 1,
+    "referralShare": 0.25,
+    "ghostRate": 0.1,
+    "inflation": 0.03,
+    "sponsorBig": 0.3,
+    "sponsorTier2": 0.06,
+    "sponsorSmall": 0.06
+  },
+  "execution": {
+    "backend": "browser-cpu",
+    "workers": 4,
+    "seconds": 0.5925999999046325,
+    "cacheHit": false
+  },
+  "inputSHA256": "3083422fbca3f5c48e4b26c9655b460700bc47c4351715f6f21427b2d9a6884d",
+  "aggregateExactlyEqual": true,
+  "replayFramesExactlyEqual": true,
+  "aggregateSHA256": "34422deb16365ac4f1e9612a7beabd572711d9a0812bd41f33fdeb49ae703abc",
+  "maxAbsoluteDifference": 1.1102230246251565e-16,
+  "differences": [
+    {
+      "path": "replay.agents.29.pedigree",
+      "browser": 0.7214070805493661,
+      "node": 0.7214070805493662,
+      "absoluteDifference": 1.1102230246251565e-16
+    },
+    {
+      "path": "replay.agents.91.pedigree",
+      "browser": 0.644734814391236,
+      "node": 0.6447348143912361,
+      "absoluteDifference": 1.1102230246251565e-16
+    },
+    {
+      "path": "replay.agents.92.pedigree",
+      "browser": 0.2431713474224464,
+      "node": 0.24317134742244645,
+      "absoluteDifference": 5.551115123125783e-17
+    },
+    {
+      "path": "replay.agents.113.skill",
+      "browser": 0.42116543921941707,
+      "node": 0.421165439219417,
+      "absoluteDifference": 5.551115123125783e-17
+    },
+    {
+      "path": "replay.agents.128.skill",
+      "browser": 0.19282943074675818,
+      "node": 0.19282943074675812,
+      "absoluteDifference": 5.551115123125783e-17
+    },
+    {
+      "path": "replay.agents.147.pedigree",
+      "browser": 0.31892995752255476,
+      "node": 0.3189299575225548,
+      "absoluteDifference": 5.551115123125783e-17
+    },
+    {
+      "path": "replay.agents.153.pedigree",
+      "browser": 0.6240753408302071,
+      "node": 0.6240753408302072,
+      "absoluteDifference": 1.1102230246251565e-16
+    },
+    {
+      "path": "replay.agents.232.pedigree",
+      "browser": 0.3897850731792329,
+      "node": 0.38978507317923294,
+      "absoluteDifference": 5.551115123125783e-17
+    },
+    {
+      "path": "replay.agents.255.skill",
+      "browser": 0.8305503522665028,
+      "node": 0.8305503522665029,
+      "absoluteDifference": 1.1102230246251565e-16
+    },
+    {
+      "path": "replay.agents.270.skill",
+      "browser": 0.3688963097553659,
+      "node": 0.36889630975536586,
+      "absoluteDifference": 5.551115123125783e-17
+    },
+    {
+      "path": "replay.agents.308.skill",
+      "browser": 0.4600510787639405,
+      "node": 0.4600510787639406,
+      "absoluteDifference": 5.551115123125783e-17
+    },
+    {
+      "path": "replay.agents.309.skill",
+      "browser": 0.641689283346371,
+      "node": 0.6416892833463711,
+      "absoluteDifference": 1.1102230246251565e-16
+    },
+    {
+      "path": "replay.agents.385.pedigree",
+      "browser": 0.3450100614022139,
+      "node": 0.34501006140221396,
+      "absoluteDifference": 5.551115123125783e-17
+    },
+    {
+      "path": "replay.agents.421.pedigree",
+      "browser": 0.14827067829750945,
+      "node": 0.1482706782975094,
+      "absoluteDifference": 5.551115123125783e-17
+    },
+    {
+      "path": "replay.agents.428.pedigree",
+      "browser": 0.2994908437329873,
+      "node": 0.29949084373298723,
+      "absoluteDifference": 5.551115123125783e-17
+    },
+    {
+      "path": "replay.agents.443.skill",
+      "browser": 0.6446644737429154,
+      "node": 0.6446644737429155,
+      "absoluteDifference": 1.1102230246251565e-16
+    },
+    {
+      "path": "replay.agents.495.pedigree",
+      "browser": 0.12188284287693568,
+      "node": 0.12188284287693574,
+      "absoluteDifference": 5.551115123125783e-17
+    },
+    {
+      "path": "replay.agents.497.skill",
+      "browser": 0.38585565857224335,
+      "node": 0.3858556585722434,
+      "absoluteDifference": 5.551115123125783e-17
+    },
+    {
+      "path": "replay.agents.500.skill",
+      "browser": 0.4198670385528259,
+      "node": 0.41986703855282587,
+      "absoluteDifference": 5.551115123125783e-17
+    },
+    {
+      "path": "replay.agents.512.skill",
+      "browser": 0.3520032889886806,
+      "node": 0.35200328898868066,
+      "absoluteDifference": 5.551115123125783e-17
+    },
+    {
+      "path": "replay.agents.562.skill",
+      "browser": 0.6254860878786704,
+      "node": 0.6254860878786703,
+      "absoluteDifference": 1.1102230246251565e-16
+    },
+    {
+      "path": "replay.agents.578.skill",
+      "browser": 0.33406721669192735,
+      "node": 0.3340672166919274,
+      "absoluteDifference": 5.551115123125783e-17
+    },
+    {
+      "path": "replay.agents.583.pedigree",
+      "browser": 0.19138703134795465,
+      "node": 0.1913870313479546,
+      "absoluteDifference": 5.551115123125783e-17
+    },
+    {
+      "path": "replay.agents.635.skill",
+      "browser": 0.34862078285485837,
+      "node": 0.3486207828548584,
+      "absoluteDifference": 5.551115123125783e-17
+    },
+    {
+      "path": "replay.agents.637.pedigree",
+      "browser": 0.8261736413246891,
+      "node": 0.8261736413246892,
+      "absoluteDifference": 1.1102230246251565e-16
+    },
+    {
+      "path": "replay.agents.692.pedigree",
+      "browser": 0.22687707950171654,
+      "node": 0.22687707950171648,
+      "absoluteDifference": 5.551115123125783e-17
+    }
+  ],
+  "passed": true
+}

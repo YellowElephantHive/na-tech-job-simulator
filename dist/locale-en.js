@@ -1,6 +1,8 @@
 // Chinese source strings remain the canonical labels; numbers and model state
 // are interpolated by the existing renderer and never changed by localization.
 export const ENGLISH = Object.fromEntries([
+  ['瀏覽器運算','Browser compute'],['預設最多 4 個並行招募季；可選 1 個作為對照。使用這台裝置的 CPU。','Defaults to up to 4 concurrent seasons. Choose 1 for comparison. Uses this device’s CPU.'],['運算中','Running'],['混合錦標賽','Mixed tournament'],['已完成','Completed'],['個情境','scenarios'],['共 ','Total '],
+
   ['全員建構者','All builders'],['90% 海投 + 10% 內推','90% spammers + 10% networkers'],['90% 海投 + 10% 開源','90% spammers + 10% builders'],['AI 初階 HC 縮減','AI reduction in junior headcount'],['探索型 ATS','Exploratory ATS'],['簽證需求','Sponsorship requirement'],['需要簽證','Needs sponsorship'],['不需簽證','No sponsorship needed'],
   ['十二種策略，同一場求職賽局。調整市場、播放招募季，找出策略如何改變結果。','Twelve strategies, one job market. Adjust the market, replay seasons and explore how strategy changes outcomes.'],
   ['舊版無上限','Legacy uncapped'],['區間','interval'],['點','points'],['平均','Average'],
