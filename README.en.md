@@ -212,3 +212,21 @@ The last command requires the local server. Tests cover determinism, headcount/p
 - `.github/workflows/pages.yml`: automated checks and Pages deployment.
 
 Simulations run on your device; the app does not submit job-search data. System fonts back up Google Fonts.
+
+## Finally, if you want the math
+
+The sections above cover playing the game and reading its results. For the formulas, why referrals also get congested, and how strategy shares change as people follow higher success rates, see **[Mathematical analysis and formulas](docs/mathematical-model.en.md)** ([繁體中文](docs/mathematical-model.md)).
+
+<details>
+<summary>Expand: what is in the appendix?</summary>
+
+- Population and ability distributions, sponsorship eligibility and AI-related junior-HC reductions.
+- How effort becomes practice, portfolio value, communication and referral tokens.
+- Shared company review capacity, public/referral visibility, and ATS/OA/onsite scores.
+- Recruiting delays, finite-HC matching, conversion denominators, successful-applicant medians and 95% intervals.
+- Auxiliary utility, congestion externalities, AI signal dilution and hybrid complementarity.
+- Strategy adaptation with spammer fixed at 20% and cheater at 1%, exploration floors, stopping rules and joint re-entry validation.
+
+The appendix follows hiring model v1.4.0 and adaptation v2.0.0, with links to code, settings and original experiments.
+
+</details>

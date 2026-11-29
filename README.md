@@ -263,3 +263,21 @@ node scripts/referral-comparison.mjs boundary # 目前內推上限情境：26 �
 - `.github/workflows/pages.yml`：GitHub Pages 的測試與部署流程。
 
 所有模擬在本機運算，不會提交求職資料。介面使用系統字型作為 Google Fonts 的備援。
+
+## 最後，想看數學的話
+
+玩法與結果看到上面就夠了。想知道公式怎麼寫、內推為什麼也會擁塞，以及大家追逐高勝率策略後怎麼更新比例，可以看 **[數學分析與公式](docs/mathematical-model.md)**（[English](docs/mathematical-model.en.md)）。
+
+<details>
+<summary>展開：附錄包含什麼</summary>
+
+- 人口與能力分布、簽證資格、AI 初階 HC 縮減。
+- 精力如何變成刷題準備、作品、溝通與內推代幣。
+- 公司共用審閱上限、公開／內推可見度、ATS／OA／Onsite 評分。
+- 招募等待與有限 HC 配對，以及各項轉換率、成功者中位週、95% 區間的分母。
+- 輔助經濟效用、擁塞外部性、AI 訊號稀釋與 hybrid 的互補機制。
+- 固定海投 20%、作弊 1% 的策略演化公式、探索保底、停止條件與共同回歸驗證。
+
+附錄對照招聘模型 v1.4.0 與 adaptation v2.0.0，附程式、參數與原始實驗連結。
+
+</details>
