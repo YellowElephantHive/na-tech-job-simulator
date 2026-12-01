@@ -285,3 +285,7 @@ node scripts/referral-comparison.mjs boundary # 目前內推上限情境：26 �
 附錄對照招聘模型 v1.4.0 與 adaptation v2.0.0，附程式、參數與原始實驗連結。
 
 </details>
+
+---
+
+Fuck this job market.

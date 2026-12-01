@@ -236,3 +236,7 @@ The sections above cover playing the game and reading its results. For the formu
 The appendix follows hiring model v1.4.0 and adaptation v2.0.0, with links to code, settings and original experiments.
 
 </details>
+
+---
+
+Fuck this job market.
