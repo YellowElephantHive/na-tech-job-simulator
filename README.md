@@ -288,4 +288,4 @@ node scripts/referral-comparison.mjs boundary # 目前內推上限情境：26 �
 
 ---
 
-![Fuck this job market.](docs/assets/job-market-neon.svg)
+![Fuck this job market.](docs/assets/job-market-neon.svg?v=2)
