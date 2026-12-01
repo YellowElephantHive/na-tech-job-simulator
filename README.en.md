@@ -239,4 +239,4 @@ The appendix follows hiring model v1.4.0 and adaptation v2.0.0, with links to co
 
 ---
 
-Fuck this job market.
+![Fuck this job market.](docs/assets/job-market-neon.svg)
